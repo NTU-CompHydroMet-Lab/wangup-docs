@@ -134,8 +134,8 @@ publishes a personal image (`kilin/devel`) built on top of it.
 
 | Image | Based on | Purpose |
 |-------|----------|---------|
-| [library/devel](https://registry.lab.wangup.org/harbor/projects/1/repositories/devel/artifacts-tab) | [NVIDIA CUDA Image](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/cuda?version=13.1.1-devel-ubuntu24.04) | Lab base — CUDA, Python, dev tools |
-| [kilin/devel](https://registry.lab.wangup.org/harbor/projects/2/repositories/devel/artifacts-tab) | [library/devel](https://registry.lab.wangup.org/harbor/projects/1/repositories/devel/artifacts-tab) | Maintainer's personal image — adds zsh, nvim, lazygit, tectonic, Claude Code |
+| [library/devel](https://registry.lab.wangup.org/harbor/projects/1/repositories/devel/artifacts-tab) | [NVIDIA CUDA Image](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/cuda?version=13.5.0-devel-ubuntu24.04) | Lab base — CUDA, Python, dev tools |
+| [kilin/devel](https://registry.lab.wangup.org/harbor/projects/2/repositories/devel/artifacts-tab) | [library/devel](https://registry.lab.wangup.org/harbor/projects/1/repositories/devel/artifacts-tab) | Maintainer's personal image — adds zsh, nvim, lazygit, tectonic, herdr, coding agents (Claude Code, Codex, Gemini CLI, OpenCode, Pi) |
 
 If you're unsure where to start, `kilin/devel` is a reasonable default. For first-time setup, see [Development](../onboard/development.md).
 
@@ -148,14 +148,24 @@ Designed for multi-user use — any LDAP user can run it.
     The Containerfile shown here is for reference only. For the latest version, see the [containerfiles](https://github.com/NTU-CompHydroMet-Lab/containerfiles) repository.
 
 ```dockerfile linenums="1"
-FROM nvcr.io/nvidia/cuda:13.1.1-devel-ubuntu24.04
+ARG CUDA_VERSION=13.5.0
+ARG UV_VERSION=0.13.7
 
-COPY --from=ghcr.io/astral-sh/uv:0.9.26 /uv /uvx /usr/local/bin/
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
+
+FROM nvcr.io/nvidia/cuda:${CUDA_VERSION}-devel-ubuntu24.04
+
+ARG PYTHON_VERSION=3.14
+
+COPY --from=uv /uv /uvx /usr/local/bin/
 
 ENV TERM=xterm-256color
 ENV SHELL=/bin/bash
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Asia/Taipei
+ENV LANG=en_US.UTF-8
+ENV LC_ALL=en_US.UTF-8
+ENV LANGUAGE=en_US.UTF-8
 ENV VIRTUAL_ENV="/opt/venv"
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 ENV UV_PYTHON_INSTALL_DIR="/opt/uv-toolchain"
@@ -169,24 +179,38 @@ ENV UV_LINK_MODE=copy
 ENV UV_COMPILE_BYTECODE=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git vim tmux wget curl htop sudo zip unzip build-essential openssh-client \
-    nvtop jq ripgrep fd-find bat fzf openssh-server net-tools stow \
-    && userdel -r ubuntu || true
+    git git-lfs vim tmux wget curl htop sudo zip unzip zstd build-essential \
+    cmake ninja-build pkg-config gdb strace lsof less tree ncdu rsync \
+    iproute2 iputils-ping net-tools openssh-client openssh-server \
+    nvtop jq ripgrep fd-find bat fzf stow locales ncurses-term kitty-terminfo ffmpeg libgl1 libglib2.0-0 \
+    sssd-common libpam-sss libnss-sss \
+    && apt-get purge -y 'cuda-compat-*' \
+    && locale-gen en_US.UTF-8 \
+    && git lfs install --system \
+    && rm -rf /var/lib/apt/lists/* \
+    && (userdel -r ubuntu || true)
 # (4)!
+
+COPY sshd_ldap.conf /etc/ssh/sshd_config.d/sssd_ldap.conf
 
 RUN echo 'ALL ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 # (5)!
 
-RUN mkdir -p /var/run/sshd && ssh-keygen -A
+RUN mkdir -p /var/run/sshd && rm -f /etc/ssh/ssh_host_*
+# (6)!
 
 RUN mkdir -p $UV_PYTHON_INSTALL_DIR $UV_TOOL_BIN_DIR $UV_CACHE_DIR $VIRTUAL_ENV \
-    && uv python install 3.13 \
-    && uv venv $VIRTUAL_ENV --python 3.13 \
-    && chmod -R 777 /opt $UV_PYTHON_INSTALL_DIR $VIRTUAL_ENV $UV_CACHE_DIR $UV_TOOL_BIN_DIR
-# (6)!
+    && uv python install ${PYTHON_VERSION} \
+    && uv venv $VIRTUAL_ENV --python ${PYTHON_VERSION} \
+    && chmod 777 /opt \
+    && chmod -R 777 $UV_PYTHON_INSTALL_DIR $VIRTUAL_ENV $UV_CACHE_DIR $UV_TOOL_BIN_DIR
+# (7)!
 
 RUN { \
     echo "export TZ=${TZ}"; \
+    echo "export LANG=${LANG}"; \
+    echo "export LC_ALL=${LC_ALL}"; \
+    echo "export LANGUAGE=${LANGUAGE}"; \
     echo "export VIRTUAL_ENV=${VIRTUAL_ENV}"; \
     echo "export UV_PYTHON_INSTALL_DIR=${UV_PYTHON_INSTALL_DIR}"; \
     echo "export UV_TOOL_BIN_DIR=${UV_TOOL_BIN_DIR}"; \
@@ -196,18 +220,24 @@ RUN { \
     echo "export UV_COMPILE_BYTECODE=${UV_COMPILE_BYTECODE}"; \
     echo 'export PATH="$VIRTUAL_ENV/bin:$PATH"'; \
     } > /etc/profile.d/container-env.sh
-# (7)!
+# (8)!
 
+COPY --chmod=755 entrypoint.sh /usr/local/bin/devel-entrypoint.sh
+# (9)!
+
+ENTRYPOINT ["/usr/local/bin/devel-entrypoint.sh"]
 CMD ["/bin/bash"]
 ```
 
 1. uv cache directory inside the container. The compose file mounts your host cache here — packages are shared between host and container.
 2. uv uses `/opt/venv` as the default project environment automatically.
 3. Hard links don't work across NFS and local filesystems. `copy` mode ensures installs always succeed regardless of where files land.
-4. The default `ubuntu` user (UID 1000) conflicts with LDAP users. Removed to avoid permission issues.
+4. The default `ubuntu` user (UID 1000) conflicts with LDAP users. Removed to avoid permission issues. The parentheses keep `|| true` from masking a failed `apt-get`. `cuda-compat` is removed so the container always uses the host driver's `libcuda`: the NVIDIA Container Toolkit would otherwise load this newer forward-compatibility library, which NVIDIA supports only on datacenter GPUs. CUDA 13.x runtimes still work on any 13.x-capable host driver through minor version compatibility.
 5. All users get passwordless sudo inside the container. This is the whole point — you have root here, not on the host.
-6. `/opt` is made world-writable so any LDAP user (with any UID) can install packages into the shared venv and tools.
-7. Docker `ENV` variables are not inherited by SSH sessions. This file makes them available to every login shell.
+6. SSH host keys are not baked into the image, otherwise every container would share the same server identity. The entrypoint generates them when the container starts.
+7. `/opt` itself and the uv directories are world-writable so any LDAP user (with any UID) can install packages and recreate `/opt/venv`. `/opt/nvidia` is left untouched — a recursive chmod would copy its 1.5 GB into a new layer.
+8. Docker `ENV` variables are not inherited by SSH sessions. This file makes them available to every login shell.
+9. The entrypoint creates SSH host keys (reusing them from `/etc/ssh/host_keys` if that volume is mounted, see the compose file below) and starts `sshd`. If you write your own entrypoint in a derived image, finish it with `exec /usr/local/bin/devel-entrypoint.sh "$@"` to keep this behaviour.
 
 ---
 
@@ -219,65 +249,74 @@ The [maintainer's](../../maintainer/team.md#maintainer) personal image built on 
     The Containerfile shown here is for reference only. For the latest version, see the [containerfiles](https://github.com/NTU-CompHydroMet-Lab/containerfiles) repository.
 
 ```dockerfile linenums="1"
-FROM library/devel:0.9-cuda13.1.1
+FROM library/devel:0.11-cuda13.5.0
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    zsh locales clang libclang-dev libgraphite2-3 imagemagick ghostscript \
-    && locale-gen en_US.UTF-8 \
+RUN apt-get update && apt-get install -y --no-install-recommends zsh \
+    clang libclang-dev libgraphite2-3 imagemagick ghostscript lsd \
+    && rm -rf /var/lib/apt/lists/* \
     && echo 'emulate sh -c ". /etc/profile"' >> /etc/zsh/zprofile
 # (1)!
 
-ENV LANG=en_US.UTF-8
-ENV LC_ALL=en_US.UTF-8
-ENV LANGUAGE=en_US.UTF-8
 ENV EDITOR=nvim
 
 ENV ZSH="/usr/local/bin/ohmyzsh"
-# (2)!
 RUN sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" \
     && git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH}/custom/themes/powerlevel10k
 ENV SHELL=/usr/bin/zsh
+# (2)!
 
 RUN curl -fsSL "https://claude.ai/install.sh" | bash \
-    && cp /root/.local/bin/claude /usr/local/bin/claude \
-    && chmod 755 /usr/local/bin/claude
+    && install -m 755 "$(readlink -f /root/.local/bin/claude)" /usr/local/bin/claude \
+    && rm -rf /root/.local/bin/claude /root/.local/share/claude /root/.claude /root/.claude.json
 
-ARG NVIM_VERSION=0.11.6
-RUN curl -fsSL "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-x86_64.tar.gz" \
+RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g @openai/codex @google/gemini-cli opencode-ai @mariozechner/pi-coding-agent \
+    && npm cache clean --force
+
+RUN curl -fsSL https://herdr.dev/install.sh | HERDR_INSTALL_DIR=/usr/local/bin sh
+
+RUN curl -fsSL "https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz" \
     | tar -xz -C /opt \
     && ln -s /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
 
 ENV RUSTUP_HOME=/opt/cargo
 ENV CARGO_HOME=/opt/cargo
-RUN curl https://sh.rustup.rs -sSf | sh -s -- -y \
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y \
+        --profile minimal --component rustfmt,clippy,rust-src,rust-analyzer \
+    && /opt/cargo/bin/cargo install --locked tree-sitter-cli \
+    && rm -rf /opt/cargo/registry /opt/cargo/git \
     && chmod -R 777 /opt/cargo
 # (3)!
 
-RUN /opt/cargo/bin/cargo install --locked tree-sitter-cli
-
-RUN curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh \
-    && mv tectonic /usr/local/bin/tectonic
+RUN curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh \
+    && mv tectonic /usr/local/bin/tectonic \
+    && chmod 755 /usr/local/bin/tectonic
 # (4)!
 
-RUN LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" \
-    | \grep -Po '"tag_name": *"v\K[^"]*') \
-    && curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz" \
-    && tar xf lazygit.tar.gz lazygit \
-    && install lazygit -D -t /usr/local/bin/
+RUN LAZYGIT_VERSION=$(curl -fsSI https://github.com/jesseduffield/lazygit/releases/latest \
+        | sed -n 's|^location:.*/tag/v\([0-9.]*\).*|\1|ip') \
+    && test -n "$LAZYGIT_VERSION" \
+    && curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz" \
+    | tar -xz -C /usr/local/bin lazygit
 
 RUN sed -i '/^auth.*required.*pam_shells.so/a auth       sufficient pam_usertype.so isregular' /etc/pam.d/chsh
 # (5)!
 
 RUN { \
-    echo "export LANG=${LANG}"; \
-    echo "export LC_ALL=${LC_ALL}"; \
-    echo "export LANGUAGE=${LANGUAGE}"; \
+    echo "alias ls='lsd'"; \
+    } > /etc/profile.d/kilin-alias.sh
+
+RUN { \
     echo "export EDITOR=${EDITOR}"; \
     echo "export ZSH=${ZSH}"; \
     echo "export SHELL=${SHELL}"; \
     echo "export RUSTUP_HOME=${RUSTUP_HOME}"; \
     echo "export CARGO_HOME=${CARGO_HOME}"; \
-    } > /etc/profile.d/container-env.sh
+    echo "export PATH=${CARGO_HOME}/bin:\$PATH"; \
+    } > /etc/profile.d/kilin-devel-env.sh
 # (6)!
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh

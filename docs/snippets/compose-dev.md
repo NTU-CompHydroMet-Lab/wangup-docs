@@ -6,7 +6,7 @@ x-podman:
   in_pod: false
 services:
   dev:
-    image: registry.lab.wangup.org/kilin/devel:0.17-cuda13.1.1
+    image: registry.lab.wangup.org/kilin/devel:0.20-cuda13.5.0
     container_name: example-container # (1)!
     hostname: ripper-example-container # (2)!
     init: true # (3)!
@@ -22,7 +22,6 @@ services:
     environment:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - TERM=xterm-kitty
 
     volumes:
       - ${HOME}:${HOME}                         # User home
