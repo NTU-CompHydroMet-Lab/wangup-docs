@@ -132,13 +132,16 @@ Autofs mounts NAS shares on demand under `/home/NAS`.
     /home/NAS  /etc/auto.nas
     ```
 
-2. `/etc/auto.nas` — one line per share (replace `192.168.x.x` with the NAS
-   internal IP):
+2. Configure a map entry for each share. On a working node, access each mount and run
+   `findmnt -T /home/NAS/house -o SOURCE,TARGET,FSTYPE,OPTIONS` (repeat for
+   `/home/NAS/data` and any legacy `/home/NAS/homes` mount). Copy the full
+   export path and the approved mount options from that node.
 
-    ```title="/etc/auto.nas" linenums="1"
-    data    -fstype=nfs,rw,hard,intr,rsize=8192,wsize=8192  192.168.x.x:/volume1/data
-    homes   -fstype=nfs,rw,hard,intr,rsize=8192,wsize=8192  192.168.x.x:/volume1/homes
-    ```
+    | Map key | Export |
+    |---------|--------|
+    | `house` | DS1823xs+ Volume 2, primary LDAP homes |
+    | `data` | DS923+ `/volume1/Data` (capital D), shared datasets |
+    | `homes` | DS923+ Volume 1, legacy homes |
 
 3. Restart and verify the mounts resolve:
 

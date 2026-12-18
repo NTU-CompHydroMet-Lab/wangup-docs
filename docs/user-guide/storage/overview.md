@@ -6,12 +6,14 @@ Two Synology NAS units are mounted via NFS on every server, plus a local SSD on 
 
 | Path | Backing store | Capacity | Shared | Speed |
 |------|---------------|----------|--------|-------|
-| `/home/NAS/house/<user>` | DS1823xs+ (wangup26) | 35 TB | All servers | 10 GbE¹ |
-| `/home/NAS/data` | DS923+ (wangup) | 83.7 TB | All servers, read-only | 10 GbE¹ |
+| `/home/NAS/house/<user>` | DS1823xs+ (wangup26) | 111.7 TiB | All servers | 10 GbE¹ |
+| `/home/NAS/data` | DS923+ (wangup) | 83.7 TiB | All servers, read-only | 10 GbE¹ |
 | `/home/<user>` | Local SSD | ~1.5 TB (shared on the machine) | This machine only | Local (fastest) |
-| `/home/NAS/homes/<user>` | DS923+ (wangup) | 83.7 TB | Legacy — see below | 10 GbE¹ |
+| `/home/NAS/homes/<user>` | DS923+ (wangup) | 83.7 TiB | Legacy — see below | 10 GbE¹ |
 
-1. 10 GbE private switch on `up3090`, `up4090`, `ripper`. `up3080` is 1 GbE on the public switch (~110 MB/s).
+1. All four compute nodes have a 10 GbE private NAS link. On `up3080`, the `wangup` interface is 10 GbE and the `ntuce` interface is 1 GbE. Link speed is separate from file-transfer throughput.
+
+Capacity is shared across users. The two DS923+ paths share a single volume.
 
 !!! note "Initialize first"
     Your NAS homes must be activated by logging in once — see [Account Registry](../onboard/account.md#initialize-nas-storage).
@@ -38,7 +40,6 @@ Over the 10 GbE private network the NAS sustains ~600 MB/s — fast enough that 
 
 - **Large sequential files** (netCDF, zarr) — read straight from NAS.
 - **Many small files, random access** (image datasets, thousands of files per epoch) — NFS latency dominates. Copy that subset to local SSD first.
-- **On `up3080`** (1 GbE, ~110 MB/s) — copying hot data to local is more often worth it.
 
 This is the same reason `/opt/venv` lives on local disk — a venv is thousands of tiny files.
 

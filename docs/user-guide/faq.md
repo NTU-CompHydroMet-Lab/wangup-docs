@@ -175,7 +175,7 @@
 
 <a id="copy-data-to-local"></a>
 ??? question "Should I copy datasets to local disk for speed?"
-    Usually not. Over the 10 GbE network the NAS sustains ~600 MB/s — fine for large sequential reads (netCDF, zarr). Copy a subset to local SSD only for **many-small-file random access** (image datasets) or on `up3080` (1 GbE). See [Speed](storage/overview.md#speed).
+    Usually not. Over the 10 GbE network the NAS sustains ~600 MB/s — fine for large sequential reads (netCDF, zarr). Copy a subset to local SSD only for **many-small-file random access** (image datasets). See [Speed](storage/overview.md#speed).
 
 <a id="disk-space"></a>
 ??? question "I'm running out of disk space."

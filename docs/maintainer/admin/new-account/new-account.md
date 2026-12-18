@@ -3,7 +3,7 @@ In the account system, [OpenLDAP](https://www.openldap.org/) is the backend and 
 is the Web front end.
 
 ## Adding new users
-Login into [PLA](account.lab.wangup.org). Select the **`lam`** server profile and login as admin
+Login into [PLA](https://account.lab.wangup.org). Select the **`lam`** server profile and login as admin
 ![PLA admin login](pla-admin-login.png)
 Create a new user by clicking the blue **`New user`** button.
 ![Create new user](pla-admin-users.png)

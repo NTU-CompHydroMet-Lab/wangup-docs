@@ -12,7 +12,7 @@ See [Machines](../hardwares/machines/machines.md) for hardware details and [Netw
 
 | Hostname | CPU | GPU | RAM | External IP | Internal IP |
 |----------|-----|-----|-----|-------------|-------------|
-| **up3080** | Intel i7-11700 | RTX 3080 Ti | 126 GB | 140.112.13.236 | — |
+| **up3080** | Intel i7-11700 | RTX 3080 Ti | 126 GB | 140.112.13.236 | 192.168.250.236 |
 | **up4090** | Intel i7-12700 | RTX 4090 | 126 GB | 140.112.13.91 | 192.168.250.91 |
 | **up3090** | AMD Ryzen 9 5950X | RTX 3090 | 78.5 GB | 140.112.13.64 | 192.168.250.64 |
 | **ripper** | AMD Threadripper 7965WX | — | 256 GB | — | 192.168.250.100 |
@@ -21,8 +21,8 @@ See [Machines](../hardwares/machines/machines.md) for hardware details and [Netw
 
 | Unit | Capacity | Internal IP | Mounts |
 |------|----------|-------------|--------|
-| [DS923+](../services/nas/nas-webui.md) | 83.7 TB | 192.168.250.139 | `homes` → `/home/NAS/homes`, `data` → `/home/NAS/data` |
-| [DS1823xs+](../services/nas/nas-webui.md) | 35 TB | 192.168.250.182 | `homes` → `/home/NAS/house` (primary user home) |
+| [DS923+](../services/nas/nas-webui.md) | 83.7 TiB | 192.168.250.139 | `homes` → `/home/NAS/homes`, `data` → `/home/NAS/data` |
+| [DS1823xs+](../services/nas/nas-webui.md) | 111.7 TiB | 192.168.250.182 | `homes` → `/home/NAS/house` (primary user home) |
 
 NAS volumes are NFS-mounted on all compute nodes via autofs.
 
@@ -45,6 +45,9 @@ All services run on the internal network. External access is via Traefik.
 | InfluxDB | Sensor time-series storage | [InfluxDB](../services/influx/influx.md) |
 | PostgreSQL | Relational database | [Postgres](../services/postgres/pg.md) |
 | EMQX | MQTT broker for sensor ingestion | [EMQX](../services/emqx/emqx.md) |
+| Grafana | Lab dashboards via Traefik and Authelia | [Grafana](https://grafana.lab.wangup.org) |
+| Prometheus + Alertmanager | Collect metrics, evaluate rules, route alerts | [Alertmanager](https://alertmanager.lab.wangup.org) |
+| Alloy + Loki | Collect and store container logs | Monitoring stack |
 | Discord Bot | Lab notifications | [Discord](../services/discord/discord.md) |
 
 ---

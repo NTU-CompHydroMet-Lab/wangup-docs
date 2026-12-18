@@ -55,9 +55,9 @@ Two Synology NAS units are mounted via NFS on every server, plus a local disk on
 
 | Path | Storage | Capacity | Purpose |
 |------|---------|----------|---------|
-| `/home/NAS/house/<user>` | DS1823xs+ (wangup26) | 35 TB | Primary home |
-| `/home/NAS/data` | DS923+ (wangup) | 83.7 TB | Shared datasets (read-only) |
-| `/home/NAS/homes/<user>` | DS923+ (wangup) | 83.7 TB | Legacy home (being phased out) |
+| `/home/NAS/house/<user>` | DS1823xs+ (wangup26) | 111.7 TiB | Primary home |
+| `/home/NAS/data` | DS923+ (wangup) | 83.7 TiB | Shared datasets (read-only) |
+| `/home/NAS/homes/<user>` | DS923+ (wangup) | 83.7 TiB | Legacy home (being phased out) |
 | `/home/<user>` | Local SSD | ~1.5 TB | Per-machine, disposable |
 
 !!! warning 

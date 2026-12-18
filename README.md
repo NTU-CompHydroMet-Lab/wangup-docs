@@ -16,7 +16,7 @@ This repository contains the documentation for the Hydrometerology Lab's computi
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.12 or higher
 - [uv](https://github.com/astral-sh/uv) (recommended) or pip
 
 ### Setup with uv (Recommended)
@@ -26,11 +26,11 @@ This repository contains the documentation for the Hydrometerology Lab's computi
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Clone the repository
-git clone <repository-url>
-cd wangup-doc
+git clone https://github.com/NTU-CompHydroMet-Lab/wangup-docs.git
+cd wangup-docs
 
 # Install dependencies
-uv pip install -r pyproject.toml
+uv sync --frozen
 
 # Serve the documentation locally
 uv run mkdocs serve
@@ -42,8 +42,8 @@ The documentation will be available at `http://localhost:8000`
 
 ```bash
 # Clone the repository
-git clone <repository-url>
-cd wangup-doc
+git clone https://github.com/NTU-CompHydroMet-Lab/wangup-docs.git
+cd wangup-docs
 
 # Create virtual environment
 python -m venv venv

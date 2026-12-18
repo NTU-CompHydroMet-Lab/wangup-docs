@@ -5,7 +5,9 @@
 
 ## Planned Upgrades
 
-### New Data NAS Deployment
+### Historical NAS deployment plan
+
+For deployed units, volume capacities and mount points, see [Storage](../../../infrastructures/computing-specs.md#storage). The following checklist records the earlier proposal.
 
 **Status**: Hardware acquired, not yet configured
 **Timeline**: [To be added]
@@ -215,4 +217,4 @@ This documentation should be updated:
 
 **End of Maintainer Documentation**
 
-Return to [Home](../index.md) or see [Reference Materials](../reference/glossary.md)
+Return to [Home](../../../index.md) or see [Reference Materials](../../../reference/glossary.md)

@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily InfluxDB and raingauge backup (Taipei), after the core backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Taipei
+Persistent=true
+
+[Install]
+WantedBy=timers.target

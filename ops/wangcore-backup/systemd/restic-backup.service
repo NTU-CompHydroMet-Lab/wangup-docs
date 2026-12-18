@@ -1,0 +1,11 @@
+[Unit]
+Description=Encrypted wangcore backup to DS1823
+RequiresMountsFor=/home/user/docker
+Wants=network-online.target docker.service autofs.service
+After=network-online.target docker.service autofs.service
+
+[Service]
+Type=oneshot
+UMask=0077
+Nice=10
+ExecStart=/usr/local/lib/wangcore-backup/backup.sh

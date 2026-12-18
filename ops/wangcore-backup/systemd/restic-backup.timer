@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily wangcore backup (Taipei)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Taipei
+Persistent=true
+
+[Install]
+WantedBy=timers.target

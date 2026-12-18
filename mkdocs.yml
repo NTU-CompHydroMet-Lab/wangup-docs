@@ -134,6 +134,8 @@ nav:
         # - Reset Password: maintainer/admin/users/reset-password.md
       - Infrastructure:
         - New Compute Node: maintainer/admin/new-node/new-node.md
+        - Docker Backup: maintainer/admin/infrastructure/docker-backup.md
+        - DNS and Service URLs: maintainer/admin/infrastructure/dns.md
         # Stubs — uncomment when written:
         # - OS Installation: maintainer/admin/infrastructure/os-install.md
         # - New NAS: maintainer/admin/new-nas/new-nas.md

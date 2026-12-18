@@ -21,7 +21,7 @@ rsync -avP up4090:/home/NAS/house/$USER/results/ ./results/
 | `-a` | Archive — preserve permissions, timestamps, symlinks |
 | `-v` | Verbose |
 | `-P` | Progress + resume partial transfers |
-| `-z` | Compress in transit — helps on the 1 GbE `up3080` link |
+| `-z` | Compress in transit — can help with compressible files on a slow connection |
 | `-h` | Human-readable sizes |
 | `-n` / `--dry-run` | Preview what would change without copying anything |
 | `--exclude '<pat>'` | Skip matching paths, e.g. `--exclude '.venv' --exclude '__pycache__'` |

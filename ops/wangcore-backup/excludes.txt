@@ -1,0 +1,15 @@
+/home/user/docker/postgresql/data
+/home/user/docker/OnlineJudgeDeploy/data/postgres
+/home/user/docker/harbor/data/database
+/home/user/docker/harbor/data/redis
+/home/user/docker/OnlineJudgeDeploy/data/redis
+/home/user/docker/ldap/data
+/home/user/docker/influxdb/influxdb
+/home/user/docker/authelia/config/db.sqlite3*
+/home/user/docker/stac-authz-poc/authelia/config/db.sqlite3*
+/home/user/docker/monitoring/data/grafana/grafana.db*
+/home/user/docker/postgresql/pgadmin/pgadmin4.db*
+/var/lib/docker/volumes/lab-stac_pgstac-data/_data
+/var/lib/docker/volumes/stac-authz-poc_pgdata/_data
+/var/lib/docker/volumes/pycon-stac_pgstac-data/_data
+/var/lib/docker/volumes/cwa-stac-db_pgstac-data/_data

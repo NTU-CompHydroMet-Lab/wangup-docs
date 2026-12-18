@@ -7,7 +7,9 @@
 
 The lab storage infrastructure consists of two Synology NAS systems with different roles.
 
-## Current NAS (80TB)
+## Earlier NAS configuration (historical)
+
+For current volumes and mount points, see [Storage](../../../infrastructures/computing-specs.md#storage). The capacity estimates and planned expansion below describe the earlier configuration.
 
 **Model**: [To be added]
 **Capacity**: 80TB
@@ -79,7 +81,7 @@ The lab storage infrastructure consists of two Synology NAS systems with differe
 - Retention policy
 - Restore procedures
 
-## Future NAS (18-bay)
+## Proposed 18-bay NAS (historical plan)
 
 **Model**: [To be added]
 **Capacity**: [To be added]
