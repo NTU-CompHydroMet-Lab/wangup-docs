@@ -1,76 +1,23 @@
-# Shared Datasets
+# Shared datasets
 
-Shared datasets live on DS923+ at `/home/NAS/data`, mounted **read-only** on every server.
+The read-only dataset share is mounted at `/home/NAS/data`. [Check the mount](overview.md#managing-files) on the compute host, then inspect the available directories.
 
-!!! warning "Never copy datasets into your home"
-    They're large and shared. Reference them directly by path. Copy only a subset to local if you need it for I/O — see [Speed](overview.md#speed).
-
----
-
-## What's There
-
-!!! warning "Being reorganized"
-    `/home/NAS/data` is mid-cleanup — the layout will change. Always check the directory directly for the current state:
-
-    ```bash
-    ls /home/NAS/data
-    ```
-
-Current top-level directories:
+```bash
+cd /home/NAS/data && ls -A
+```
 
 | Directory | Contents |
-|-----------|----------|
-| `RadarData` | Weather radar |
+| --- | --- |
+| `RadarData` and `Nimrod` | Weather radar and UK Met Office radar products |
 | `SatelliteData` | Satellite imagery |
-| `GaugeData` | Rain-gauge records |
-| `Nimrod` | UK Met Office Nimrod radar |
-| `Projects` | Shared project data |
-| `_Bronze`, `_Silver` | Layered data pipeline — see below |
+| `GaugeData` | Rain gauge records |
+| `Projects` | Project collections |
+| `_Bronze` and `_Silver` | Raw inputs and standardized products respectively |
 
-### Bronze / Silver
+## Inspecting a dataset
 
-New data follows a layered convention:
+For a NetCDF file, run `ncdump -h FILE.nc` or open it with `xarray.open_dataset(path)`. For Zarr, use `xarray.open_zarr(path)`. Check the coordinate system, time zone, accumulation interval, units and missing values before joining sources.
 
-- **`_Bronze`** — raw, exactly as ingested from the source. Never modified.
-- **`_Silver`** — cleaned and standardized, ready for analysis.
+Record the dataset path, version, time range and preprocessing code. Mount inputs read-only in containers and write derived products in your own project directory. For heavy random reads, test [local staging](overview.md#speed) on a subset first.
 
----
-
-## Inspecting a Dataset
-
-There is no central metadata catalog. Most scientific formats are self-describing — read the metadata straight from the file:
-
-```bash linenums="1"
-ncdump -h file.nc          # netCDF header: variables, dimensions, attributes
-```
-
-```python linenums="1"
-import xarray as xr
-xr.open_dataset("/home/NAS/data/RadarData/file.nc").info()   # netCDF or zarr
-
-import zarr
-print(zarr.open("/home/NAS/data/.../store.zarr").info)       # zarr store
-```
-
----
-
-## Using a Dataset
-
-Reference paths directly in your scripts:
-
-```python linenums="1"
-import xarray as xr
-ds = xr.open_dataset("/home/NAS/data/RadarData/sample.nc")
-```
-
-For faster random access during training, copy the subset you need to local, then remove it when done:
-
-```bash linenums="1"
-rsync -avP /home/NAS/data/RadarData/subset/ /home/$USER/subset/
-```
-
----
-
-## Requesting a Dataset
-
-Contact the admin with the dataset name, source URL, and estimated size. Large downloads need approval and a place in the Bronze/Silver layout.
+If a collection is absent, ask its owner for the approved location and access terms. Include a sample filename and date range.

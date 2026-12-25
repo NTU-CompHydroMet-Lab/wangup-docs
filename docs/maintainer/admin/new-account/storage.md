@@ -1,14 +1,14 @@
-setting up nas
-1. Inspect MAC address of network interface
-2. Apply virtual IP for NAS
-3. Connect to 10G switch (Optional)
-4. Setting up LDAP client (Bind DN: uid=reader,ou=people,dc=wangup, Password=who is kawai?)
-5. Enable home directory (Optional)
-6. Setting group read permission
-7. Setting user permission one by one (For podman container read permission, container don't have group permission when you ssh into it but user permission is inherit)
-8. Enable NFSv4.1
-9. Go to Control Panel -> Shared Folder -> Right click on Dir -> Edit -> Enable NFS Permission for machines
-10. Setting up Firewall -> Enable NFS for specific machine -> Disable everything for every other machine.
-11. For each machine. Edit autofs configuration that mount the new NAS.
-12. Restart autofs (use systemctl reload autofs -> systemctl restart autofs)
-13. Test accessibility
+# NAS access for a lab account
+
+1. In DSM, confirm the LDAP user and the `team` group resolve. Use the directory reader provisioned by the administrator for the NAS bind. Keep its credentials in the managed secret store.
+2. On the home NAS, check the user's own home directory. On the data NAS, check read access to the shared dataset folder. Grant access to project exports separately.
+3. From a compute host, check the effective UID and the filesystem behind each path as the member. Repeat the read check inside their rootless container if needed.
+
+```bash
+id
+for path in "/home/NAS/house/$USER" /home/NAS/data; do
+    stat "$path" && findmnt -T "$path" -o SOURCE,TARGET,FSTYPE,OPTIONS
+done
+```
+
+If the host works but a container fails, compare its UID, supplementary groups and bind mounts before changing the NAS ACL. See [storage paths](../../../user-guide/storage/overview.md) and [compute provisioning](../new-node/new-node.md).

@@ -1,17 +1,9 @@
-# Maintainer Team
-
----
+# Support
 
 ## Maintainer
 
-<div class="grid cards" markdown>
+Contact [Kilin](https://github.com/KilinW) through the lab's private channel for account recovery, infrastructure access and service incidents.
 
--   :material-account:{ .lg .middle } __Kilin__
+Include the affected hostname, time with time zone, VPN state, operation and exact error. For SSH, say whether the failing hop is the bastion, compute host or container. For storage, include the path and mount source. For an HPC job, include the system and job ID.
 
-    ---
-
-    **Responsibilities:** Everything   
-    [:fontawesome-brands-github: KilinW](https://github.com/KilinW)
-
-</div>
-
+Redact tokens, callback URLs, private keys, one-time codes and personal data. Report suspected credential exposure privately.

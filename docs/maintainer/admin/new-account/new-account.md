@@ -1,48 +1,39 @@
-# Account management
-In the account system, [OpenLDAP](https://www.openldap.org/) is the backend and [PLA](https://phpldapadmin.org/) 
-is the Web front end.
+# Account lifecycle
+
+| Access | Requirement | Acceptance check |
+| --- | --- | --- |
+| Authelia | Active lab LDAP account, password and a reachable email for first-device enrollment | Member completes sign-in and MFA |
+| Portal | Active `team` member with a unique LDAP entry. The first sign-in links it automatically | Member sees the right username and groups at [/account](https://lab.wangup.org/account) |
+| Email and SSH key editing | Eligible non-admin member of `team` and the required LDAP attributes | Member can review a change to their own record |
+| Compute | POSIX identity, host policy and registered public key | New SSH session returns the expected `id` |
+| UniFi VPN and DSM | VPN invitation, network policy and NAS permissions | Resolve lab names and open the assigned shares |
 
 ## Adding new users
-Login into [PLA](https://account.lab.wangup.org). Select the **`lam`** server profile and login as admin
-![PLA admin login](pla-admin-login.png)
-Create a new user by clicking the blue **`New user`** button.
-![Create new user](pla-admin-users.png)
-Fill in the username in the **`Last name`** input. For example **`dani`**.
-![New user name](pla-new-user-name.png)
-In the **`Unix`** tab. Click the **`Edit groups`**.
-![Edit group](pla-admin-edit-group.png)
-Select the **`team`** group on the left panel and click the **`<-`** arrow.
-The **`team`** will appear on the left panel after this.
-![Add team group](pla-add-group.png)
-Go to **`SSH public key`** tab and click **`Add SSH public key extension`**.
-![Add ssh ext](pla-add-ssh-ext.png)
-Click the yellow **`Set password`** button and input the password.
-![Set password](pla-set-password.png)
-Finally, clidk the blue **`Save`** button to finish adding new user.
-You should be able to see `LDAP operation successful` on the page.
-![Success](pla-new-user-success.png)
 
-## NAS configuration
-To make user able to access NAS when they ssh into a **[Podman]**(https://podman.io/) container. We need to explicitly set the individual user permission to read NAS.
+1. Verify the person's identity and preferred username. In LDAP Account Manager, assign a unique UID and UID number, primary group, shell and home path consistent with other lab users. Add the approved groups and the SSH public key extension (`ldapPublicKey`).
+2. Verify the initial email out of band. Deliver the initial password privately. Invite the member to UniFi and share the [account guide](../../../user-guide/onboard/account.md).
+3. Confirm `team` membership and check the [Portal sign-in](#portal-identity), [NAS permissions](storage.md) and compute access. Verify the expected groups and subordinate UID/GID ranges on each assigned host.
+4. Ask the member to register MFA, add their own public key and test a fresh session. Never request a private key, authenticator seed or one-time code.
 
-First, login to NAS as **`wangupad`**. Go to **`Control Panel`** > **`Domain/LDAP`** >
- **`LDAP user`** > Double click the new user > **`Permission`**. Then enable the **`Read Only`** permission on **`Data`** and **`homes`**.
-![NAS Permission](nas-setting-permission.png)
-!!! note
-    User's permission on those two folder might already be **`Read Only`** before access granted per user.
-    It's because the group **`team`** also grant permission to those two folder. However, when user ssh into
-    a rootless podman container. Their group crdentials are not inherited. So per user permission access still 
-    need to be granted for ssh into a container.
+## Portal identity
 
-## Server configuration
-### subuid/subgid for Podman
-Users need a range of subuid/subgid for rootless Podman. Run the script on **every machine**:
+After MFA the first successful Portal login links the OIDC identity to the unique LDAP `entryUUID`. No manual enrollment or matching by email is needed. See [Portal access checks](../../services/ldap/ldap-server.md#portal-access) for a failed login, missing edit controls or a recreated account.
 
-```console
-$ sudo <admin_home>/scripts/update_subids.sh
-Adding gisele (uid=10036): range 657719296-657784832
-Adding yayuchen (uid=10034): range 657588224-657653760
-Adding dani (uid=10035): range 657653760-657719296
-```
+## Recovery and departure
 
-The script calculates each user's range automatically from their uid/gid.
+Verify the member independently before resetting a factor or changing an inaccessible address. Check the audit event and LDAP record before retrying an interrupted write. For a lost SSH key, test a replacement in a new session and revoke the lost key.
+
+On departure, disable directory and Portal access, end active sessions, revoke VPN and service credentials, and check host-local keys and scheduled jobs. Assign an owner for retained files before any cleanup. Verify access from a new session after directory caches refresh.
+
+??? example "Screenshot placeholder · LDAP Account Manager"
+    ![LDAP Account Manager (placeholder)](../../../illustrations/screenshot-placeholder.svg)
+
+    Show the team membership and SSH public key extension for a fictional member. Hide real directory entries, addresses and key values.
+
+??? note "LDAP Account Manager and DSM screenshots (outdated)"
+    Use the current group, home and access rules above. Screen names and defaults vary with the installed version.
+
+    ![User list (outdated)](pla-admin-users.png){ loading=lazy }
+    ![Edit group (outdated)](pla-admin-edit-group.png){ loading=lazy }
+    ![Add the SSH extension (outdated)](pla-add-ssh-ext.png){ loading=lazy }
+    ![DSM permissions (outdated)](nas-setting-permission.png){ loading=lazy }

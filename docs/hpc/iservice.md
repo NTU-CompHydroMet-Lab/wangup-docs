@@ -1,23 +1,12 @@
-# Getting Access (iService)
+# Get HPC access
 
-🚧
+Register at [NCHC iService](https://iservice.nchc.org.tw/) and complete its identity checks. Ask the project owner to confirm your membership, service allocation and compute budget. WangUp SSH keys and Portal MFA apply to the lab. Follow the NCHC enrollment steps for your system credentials and second factor.
 
-iService is NCHC's account and project portal. You apply for an account and join a compute project there before you can log into any system (Nano4/5, Forerunner 1, Taiwania 3, TWCC).
+Before the first run, collect the service username, allowed source networks, login and transfer hosts, active billing account, permitted partition and project storage path. Verify the first SSH fingerprint using an independent NCHC source.
 
----
+??? example "Screenshot placeholder · NCHC allocation"
+    ![NCHC allocation (placeholder)](../illustrations/screenshot-placeholder.svg)
 
-## Apply for an account
+    Show where a member can read the assigned system, project status and valid dates. Mask names, account numbers, budgets and project identifiers.
 
-[Register at iService and verify your identity. 🚧 link + steps]
-
-## Join a project
-
-[Compute time is billed to a project. Your PI adds you, or you apply to join. 🚧]
-
-## OTP / 2FA
-
-[Login requires your system account, password, and an OTP code. 🚧 setup]
-
-## Logging in
-
-[Once you have an account and project, find your machine under Systems, then follow the [Quickstart](quickstart.md).]
+If login works but submission fails, check account validity, allocation and partition access. Send the system name, timestamp, job ID and redacted error to the provider. Return to the [system list](overview.md) or [submit a small job](quickstart.md).

@@ -1,12 +1,10 @@
 # TWCC
 
-🚧
+Select your project in the [TWCC portal](https://www.twcc.ai/#doc). Confirm the service, available budget, storage type and billing unit before creating a resource.
 
-Taiwan Computing Cloud — NCHC's cloud platform offering container/VM services and HPC access. The [portal and docs](https://www.twcc.ai/#doc) are authoritative — this page is the quick reference.
+| Service | Workflow |
+| --- | --- |
+| Cloud instance or container | Choose an image, size and persistent storage. Restrict access, then use the connection details shown for the resource. |
+| Scheduled HPC | Use the assigned cluster's login and transfer endpoints and [submit a job](../quickstart.md). |
 
-- **Access**: [iService](../iservice.md) / TWCC account
-- TWCC is used through a web console and CLI, with both a container service and HPC (Taiwania) access.
-
-## To document
-
-🚧 From the [docs](https://www.twcc.ai/#doc): which TWCC service you use (container service vs HPC CLI), login and transfer endpoints, HFS storage, and billing.
+Check which files survive shutdown or deletion. Export results first. Release unused resources and confirm billing status, including attached disks and retained storage.

@@ -1,44 +1,23 @@
-# Slurm
+# Slurm jobs
 
-🚧
+Start with the [submission example](quickstart.md). Check your system manual for partition, project and resource requirements. Place [SBATCH directives](https://slurm.schedmd.com/sbatch.html) before the first executable line. Shell variables inside directives are literal.
 
-Slurm schedules jobs across the cluster's compute nodes — you request resources, it runs your job when they're free. See the [Quickstart](quickstart.md) for the fast path.
+| Operation | Command |
+| --- | --- |
+| View partitions | `sinfo` |
+| Submit | `sbatch -A PROJECT -p PARTITION job.sh` |
+| Inspect a queued job | `squeue -j JOB_ID -o "%.18i %.10T %.25R"` |
+| Review finished steps | `sacct -j JOB_ID --format=JobID,State,Elapsed,MaxRSS,ExitCode` |
+| Cancel your job | `scancel JOB_ID` |
 
----
+## Size the allocation
 
-## Core commands
-
-| Command | What it does |
-|---------|--------------|
-| `sinfo` | Partitions and node states |
-| `squeue -u $USER` | Your jobs (`PD` = pending, `R` = running) |
-| `sbatch job.sh` | Submit a batch job |
-| `salloc ...` | Get an interactive allocation |
-| `srun ...` | Run a step (inside an allocation, or directly) |
-| `scancel <jobid>` | Cancel a job |
-| `sacct -j <jobid>` | Accounting / finished-job info |
-
-## Batch script directives
-
-| Directive | Meaning |
-|-----------|---------|
-| `#SBATCH -A <project>` | Billing project |
-| `#SBATCH -p <partition>` | Queue |
-| `#SBATCH --gres=gpu:N` | N GPUs |
-| `#SBATCH -N <n>` | Nodes |
-| `#SBATCH -n <n>` | Tasks |
-| `#SBATCH -c <n>` | CPU cores per task |
-| `#SBATCH -t HH:MM:SS` | Walltime |
-| `#SBATCH -o out.%j.log` | Stdout (`%j` = job ID) |
-
-## Interactive vs batch
-
-[`salloc` for quick tests on a compute node; `sbatch` for real runs. → [Quickstart](quickstart.md).]
+`-N` requests nodes, `-n` tasks, `-c` CPUs per task and `-t` a time limit. Specify memory and GPUs using the site's accepted options. For threaded workloads set `OMP_NUM_THREADS` to match the CPUs assigned per task. Check step-level memory if the summary row is empty.
 
 ## Array jobs
 
-[`#SBATCH --array=1-10` runs many copies of one script, varying `$SLURM_ARRAY_TASK_ID`. 🚧]
+For ten independent runs, `#SBATCH --array=0-9%2` permits up to two active elements at a time. Use `"$SLURM_ARRAY_TASK_ID"` to select an input and `#SBATCH --output=run-%A_%a.log` for separate logs. Confirm site limits before a large sweep.
 
-## Monitoring a running job
+## Troubleshooting
 
-[`squeue`, then `ssh` to the allocated node (or `srun --jobid`) and run `nvidia-smi`. 🚧]
+A pending reason of `Priority` or `Resources` can be normal. For an invalid account or partition, check your project's allocation. For timeouts or out-of-memory failures, inspect the log and accounting information before increasing the request. Avoid frequent polling of shared scheduler services.

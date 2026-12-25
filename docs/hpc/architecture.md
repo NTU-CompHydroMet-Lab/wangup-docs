@@ -1,33 +1,14 @@
-# Architecture
+# Cluster architecture
 
-🚧
+A login node handles editing and submission. A transfer endpoint moves files. A compute node runs work assigned by the scheduler. Shared storage connects these roles. Verify the job's working directory and mounts on a compute node before scaling up.
 
-How a cluster is organized and how your work runs across it. Read this once before [Slurm](slurm.md).
+## Translate a workload into a request
 
----
+| Workload | Starting point | Check |
+| --- | --- | --- |
+| One Python process with eight CPU threads | One task, eight CPUs per task | Set thread pools to the allocated size |
+| Independent parameter sweeps | One array element per input | Give each element distinct logs and output paths |
+| MPI | Multiple tasks launched with the site-supported MPI integration | Match the MPI library and network fabric |
+| Multi-GPU training | Request GPU devices and launch workers using the framework's supported launcher | Verify one worker per intended device and the effective batch size |
 
-## Login vs Compute Nodes
-
-[Login node = where you land: edit, submit jobs, light tasks only. Compute nodes = where jobs actually run. Never run heavy compute on the login node.]
-
-## The Scheduler
-
-[Jobs wait in a queue; Slurm picks compute nodes for you. You request resources, it allocates them when free. → [Slurm](slurm.md).]
-
-## Nodes, Cores, and Tasks
-
-[What a node is. Cores / CPUs. A task = one process. The `-N` (nodes) / `-n` (tasks) / `-c` (cores per task) mental model.]
-
-## Parallelism
-
-### Multiple GPUs (one node)
-
-[`--gres=gpu:N` to grab several GPUs on a single node; data-parallel training.]
-
-### Multiple Nodes (MPI)
-
-[When one node isn't enough; processes communicate across nodes via MPI. Most lab work does not need this.]
-
-## Shared Filesystem
-
-[Home and scratch are shared across all nodes. Where to stage data, where scratch lives, what's purged.]
+A resource allocation sets limits. Your application or launcher must use the assigned resources. Measure throughput, peak memory and output size on a representative sample before increasing node count. See [Slurm](slurm.md).

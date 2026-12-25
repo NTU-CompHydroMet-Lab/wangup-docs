@@ -1,40 +1,32 @@
-# Synology Web UI
+# Synology DSM
 
-Browser access to the NAS — the same files you see at `/home/NAS/...`, without SSH. Use it for quick browsing, previewing files, sharing with outside collaborators, and managing your account. For bulk transfers use [rsync/scp](transfer.md) instead — the Web UI runs over HTTPS and can't resume.
+Connect to [UniFi VPN](../onboard/access.md#vpn) and sign in with your lab account.
 
-**Which NAS:**
+| DSM | Open in File Station | Compute path |
+| --- | --- | --- |
+| [wangup26](https://wangup26.synology.me:5001/) | `home` for your projects | `/home/NAS/house/$USER` |
+| [wangup](https://wangup.synology.me:6110/) | `Data` for shared inputs | `/home/NAS/data` |
 
-| NAS | Holds | Login |
-|-----|-------|-------|
-| wangup26 (DS1823xs+) | Your home (`/home/NAS/house`) | [QuickConnect](https://quickconnect.to/wangup26) |
-| wangup (DS923+) | Shared data, legacy homes | [wangup.synology.me](https://wangup.synology.me) · [QuickConnect](https://quickconnect.to/wangup) |
+Use the certificate hostname for each NAS. If the certificate does not match, check VPN DNS and the URL before entering credentials. DSM can ask for its own second factor. Manage your lab password through [Portal Security](https://lab.wangup.org/account#security).
 
-Login with your lab username and password.
+## Zotero
 
----
+In **Settings → Sync → File Sync**, select **WebDAV** and **HTTPS**. Enter `zotero.lab.wangup.org/home`, sign in with your NAS credentials and select **Verify Server**. Zotero appends `/zotero/` automatically. Sync works without the VPN.
+
+If verification fails, check WebDAV permission and the `home/zotero` folder on wangup26. Use DSM over VPN to manage files.
 
 ## File Station
 
-Browse, manage, and transfer files through the browser.
+Open **home** on wangup26 once before using your personal folder on compute hosts. Upload a small file there and verify it from a host with `stat "/home/NAS/house/$USER/FILENAME"`. Replace `FILENAME` with the actual name.
 
-- **Download** — right-click any file or folder → **`Download`**.
-- **Upload** — drag and drop, or the **`Upload`** button.
-- **Preview** — images, PDFs, and videos open directly in the browser.
-- **Share with outsiders** — right-click → **`Share`** → create a temporary download link. Send it to collaborators who have no server account. This is the one thing the CLI can't do.
+Use [rsync](transfer.md) for resumable transfers. If you can enter DSM but a folder is missing, report the NAS name, share and username to the administrator. A VPN connection provides a route to DSM. Share permissions are checked separately.
 
----
+??? example "Screenshot placeholder · DSM personal folder"
+    ![DSM personal folder (placeholder)](../../illustrations/screenshot-placeholder.svg)
 
-## Personal Settings
+    Show **File Station → home** on wangup26 beside the corresponding compute path. Hide filenames and all other users.
 
-Click your username (top right) → **`Personal`**:
+??? note "Remote drive controls (outdated)"
+    Remote connection options depend on the installed packages and your permissions.
 
-- **Change password** — all passwords are managed by the [LDAP server](https://account.lab.wangup.org).
-- **2-Factor Authentication** — manage your OTP settings (enable, disable, re-enroll).
-
----
-
-## Remote Drives (Google, OneDrive, Dropbox)
-
-Mount an external cloud drive into File Station: **File Station** → **Tools** → **Remote Connection** → **Connection Setup**, then follow the prompts.
-
-![Synology Remote Setup](syn-remote-setup.png)
+    ![File Station remote connection (outdated)](syn-remote-setup.png){ loading=lazy }

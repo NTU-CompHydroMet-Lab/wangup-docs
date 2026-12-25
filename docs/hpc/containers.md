@@ -1,25 +1,24 @@
 # Containers on HPC
 
-🚧
+Confirm the system supports Apptainer or Singularity and check the module name, architecture, writable cache space and permitted image sources. Lab NAS mounts and internal registry DNS may be unavailable on the cluster.
 
-Run your lab image on HPC with Apptainer.
+## Prepare an image
 
----
+Where permitted, use [Apptainer pull](https://apptainer.org/docs/user/latest/cli/apptainer_pull.html) on a compatible build host. Replace the image reference with a tested artifact. Private images require authorized registry access. Keep credentials out of image URLs and job scripts.
 
-## Why Apptainer, not Podman
+```bash
+apptainer pull project.sif docker://REGISTRY/PROJECT/IMAGE:TAG
+sha256sum project.sif
+```
 
-[HPC uses Apptainer (formerly Singularity). Rootless by design, reads Docker/OCI images, produces a single `.sif` file.]
+Record the OCI digest and SIF checksum. [Transfer the SIF](transfer.md) to the cluster and check the checksum again. Verify CPU architecture and GPU driver compatibility before submitting a large job.
 
-## Build on the Lab, Run on HPC
+## Inside a Slurm job
 
-[You have no root and no `--fakeroot` on HPC compute nodes — you cannot build images there. Build the `.sif` on a lab machine from a [lab image](../user-guide/containers/building.md), then transfer it over → [File Transfer](transfer.md).]
+From the allocated job directory with a readable `inputs` folder and a writable `results` folder, test the mounts first.
 
-[commands: convert a lab image to `.sif`; what to bind-mount.]
+```bash
+srun apptainer exec --bind "$PWD/inputs:/inputs:ro,$PWD/results:/results" project.sif ls /inputs
+```
 
-## Running a Container
-
-[`apptainer exec --nv image.sif <cmd>` (`--nv` exposes the GPU), `apptainer shell` to poke around, bind mounts for data.]
-
-## Inside a Slurm Job
-
-[Call `apptainer exec` from your `sbatch` script — see the [Quickstart](quickstart.md).]
+Replace `ls /inputs` with the program after checking the files. Add `--nv` to Apptainer for a supported NVIDIA allocation. Test the actual framework and its device count.

@@ -1,58 +1,51 @@
-# DNS and service URLs
+# DNS and service routing
 
-**Migration plan, 2026-12-18.** Data runs on Ripper. Keep current routes until the Beast addresses are reachable. All short labels below are under `lab.wangup.org`.
+Beast provides internal answers. Public DNS publishes the approved edge names. Use a service hostname for HTTPS so that TLS and Traefik select the intended site.
 
-## Service names and backend names
+## Entry points
 
-| Consumer | Endpoint | Destination |
-|---|---|---|
-| Collectors, InfluxDB UI | `https://influxdb.lab.wangup.org` | Traefik → Data TCP 8086 |
-| API clients | `https://raingauge.lab.wangup.org` | Traefik → Data TCP 8001 |
-| Grafana UI | `https://grafana.lab.wangup.org` | Traefik → Grafana on Infra |
-| Traefik and Grafana | `http://sensor.lab.wangup.org:8086` | Data directly |
-| Traefik and Wangbot | `http://sensor.lab.wangup.org:8001` | Data directly |
-| Prometheus | `sensor.lab.wangup.org:8086` | InfluxDB scrape target |
+| Client | Entry | Destination |
+| --- | --- | --- |
+| Public web | Approved HTTPS names → Beast WAN 443 | Infra 101 → Traefik → service |
+| Portal | `lab.wangup.org` | Public via Beast or internal via `10.67.30.62`. Both require sign-in and MFA. |
+| Zotero | `zotero.lab.wangup.org` | Traefik → DS1823 WebDAV on HTTPS 5006. NAS credentials required. |
+| Compute | `registry.lab.wangup.org` and `ldap.lab.wangup.org` | Infra `10.67.30.62` on HTTPS and LDAPS respectively |
+| Members | `ssh.lab.wangup.org` TCP 2222 | Beast WAN or VPN → Bastion `10.67.40.110:2222` |
+| Administrators | Management VPN | PVE `10.67.30.10:8006` and approved management SSH endpoints |
+| VPN and monitoring | `wangup26.synology.me` / `wangup.synology.me` | `nas1823.lab.wangup.org` / `nas923.lab.wangup.org` → `10.67.20.182` / `10.67.20.139` |
 
-Keep the public HTTPS names and certificates. Point Traefik upstreams directly at Data to avoid routing back into Traefik. Internal HTTP retains the current trust model. Restrict both ports to Infra and review encryption before crossing untrusted networks.
+UniFi One-Click VPN uses `192.168.9.0/24`. Route the three lab subnets (`10.67.20.0/24`, `10.67.30.0/24`, `10.67.40.0/24`), the apex `lab.wangup.org`, its subdomains and the two NAS names through Beast. VPN clients query `10.67.20.1` for lab names. Check both the system resolver and a direct query. DNS can return an internal IP even when the client lacks a route or permission. Keep NAS aliases aligned with the certificate names.
 
-## Split DNS
+After recreating the VPN server, compare its actual client subnet with guest management rules and DSM firewall rules. Recheck admin source assignments on Beast before relying on them. Test member HTTPS and management SSH separately. See [PVE networking](../../hardwares/network/network.md).
 
-| Record | Cloudflare / external | Lab resolver / internal |
-|---|---|---|
-| Approved HTTPS services | Keep the existing 3090 HAProxy entry during migration | Use the private HTTPS entry after testing direct access |
-| `registry` | Keep external Harbor access | Use the private entry for large transfers |
-| `infra` | No new public record | `10.67.30.62` (proposed) |
-| `sensor` | No new public record | `10.67.30.102` (Data) |
-| `services` | No new public record | `10.67.30.103` (Research) |
-| `nas1823`, `nas923` | Review existing records | After the Beast move use `10.67.20.182` and `10.67.20.139` |
+## Compute and bastion
 
-The Ripper guests use `192.168.250.101` (Infra), `.102` (Data) and `.103` (Research). These DNS names leave Ansible inventory and Restic host IDs unchanged. Beast currently answers `sensors` (plural) with `10.67.30.102`; add the singular `sensor` record before switching any client.
+| Target | Address |
+| --- | --- |
+| `up3080` | `10.67.20.236` |
+| `up3090` | `10.67.20.64` |
+| `up4090` | `10.67.20.91` |
+| `ripper` | `10.67.20.100` |
 
-## NAS permissions at cutover
+Bastion accepts member public keys via SSSD. For member forwarding, allow TCP to exactly these four IPs. Match the same destinations in Beast, the guest outbound firewall and the member sshd [PermitOpen](https://man.openbsd.org/sshd_config#PermitOpen) setting. Use a literal IP and `:*` for each destination. Keep `MaxSessions 0` and `AllowTcpForwarding local`. The public entry remains TCP 2222.
 
-| Share | Client | Access |
-|---|---|---|
-| DS1823xs+ `/volume1/sensors` | `10.67.30.102` | RW for Sensor backups |
-| DS1823xs+ `/volume1/services` | `10.67.30.103` | RW for Services backups |
-| DS1823xs+ `/volume2/wangsystem` | Future Infra IP | RW for Infra backups |
-| DS923+ `/volume1/Data` and `/volume1/homes` | `10.67.30.103` | RO for IMERG and ERA5. Prefer dedicated dataset exports where feasible. |
+Every authenticated member can attempt to reach any listener on those addresses. Check exposed ports with `ss -lnt` on the compute hosts. Bind private tools to loopback. Protect management services and exporters with host firewall rules and service authentication. Test a member login to port 22 and a known published container SSH port. Confirm that an interactive bastion shell and forwarding to NAS and PVE remain blocked.
 
-Ripper still uses `/volume2/wangsystem`. Keep the old snapshots accessible to the recovery operator. Switch the backup destinations separately from recovery sources. Verify the new repositories before retiring the WangCore Research copy job.
+Bastion also needs LDAPS to Infra. Its management SSH service on 22 is separate. Confirm the return route to the bastion on each compute host.
 
-A public wildcard may answer for private names. Test the actual answers inside and outside. Avoid overriding the entire zone. Keep OnlineJudge out of this change.
+## Data services
 
-## Cutover checklist
+Collectors and API clients use `https://influxdb.lab.wangup.org` and `https://raingauge.lab.wangup.org`. Traefik on Infra forwards to Data `10.67.30.102` on TCP 8086 and 8001. Permit these backend ports from Infra. Keep Grafana, Prometheus and Wangbot on the internal path.
 
-1. Verify new samples on Data, API responses, Grafana, Prometheus and Data backup. Save current DNS answers, hosts overrides and the working Ansible inventory.
-2. Check which DNS servers Infra, its containers, Compute and VPN clients use. Beast records only help clients that query Beast or a forwarding resolver. Keep inventory IPs until internal DNS works.
-3. Check `sensor` and `services` from the internal resolver. Test from Infra and each consumer. Separate the backend DNS name from Ansible SSH, firewall and bind IPs. Update the endpoint assertions and Prometheus acceptance target together.
-4. Test HTTPS with the intended private entry before overriding each public service name. Verify TLS, routing and client IP handling through the temporary HAProxy setup. Remove matching hosts overrides one machine at a time after DNS works. Check Harbor with a real Podman pull.
-5. If checks fail, restore previous DNS answers and hosts overrides. Reapply the working numeric backend for the active database. Never restart the retired database to fix DNS.
+## Checks
+
+On a compute host, compare system lookups with Beast. Check the registry response and the interface selected for return traffic.
 
 ```bash
-dig @"${RESOLVER:?set RESOLVER}" sensor.lab.wangup.org A +short
-getent ahostsv4 sensor.lab.wangup.org services.lab.wangup.org
-curl -fsS http://sensor.lab.wangup.org:8086/health
-curl -fsS http://sensor.lab.wangup.org:8001/healthz
-curl -fsS --resolve influxdb.lab.wangup.org:443:"${ENTRY_IP:?set ENTRY_IP}" https://influxdb.lab.wangup.org/health
+getent ahostsv4 registry.lab.wangup.org
+dig +short @10.67.20.1 registry.lab.wangup.org
+curl -sS -o /dev/null -w '%{remote_ip} %{http_code}\n' https://registry.lab.wangup.org/v2/
+ip route get 10.67.40.110
 ```
+
+An unauthenticated registry challenge can return HTTP 401. Test an authorized pull separately. From Infra, check `/health` on port 8086 and `/healthz` on 8001. A healthy backend with an HTTPS error points to the router, certificate or upstream configuration.

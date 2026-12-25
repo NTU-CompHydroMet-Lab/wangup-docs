@@ -1,68 +1,28 @@
-# Docker Backup
+# Service backups and recovery
 
-On `wangcore`, `docker-backup.timer` mirrors `/home/user/docker/` to `/mnt/hdd/docker/` hourly. The ext4 backup disk mounts at `/mnt/hdd` by UUID `988a6be8-a6a2-48f3-abc7-ce9c48f15771`.
+Use the [NAS export map](../../services/nas/nas-webui.md#nfs-exports) and the schedule below to check coverage. **Verify the most recent completed snapshot at the destination.** A timer or a local snapshot alone does not confirm an off-host copy.
 
-## systemd units
+| VM | Timer on guest | Taipei schedule | Completed tag | Intended NAS export |
+| --- | --- | --- | --- | --- |
+| Infra 101 | `wangup-backup.timer` | Daily 03:00 | `core-daily` | `/volume2/wangsystem` |
+| Data 102 | `wangup-backup.timer` | Sunday 05:00 | `influx-daily` | `/volume2/sensors` |
+| Services 103 | `wangresearch-backup.timer` | Daily 04:00 | `research-daily` | `/volume2/services` |
 
-Store the unit files directly in `/etc/systemd/system/` so systemd can load them at boot before the separate `/home` filesystem mounts.
+Times are the configured schedules, including the weekly Data job despite its tag name. Check the next actual run on the guest. Services creates an encrypted local snapshot. Verify the NAS copy independently. Keep one scheduler per workload.
 
-```ini linenums="1" title="/etc/systemd/system/docker-backup.service"
-[Unit]
-Description=Backup ~/docker to /mnt/hdd/docker
+## Verify a backup
 
-[Service]
-Type=oneshot
-ExecStart=rsync -a --delete /home/user/docker/ /mnt/hdd/docker/
-```
+1. On the responsible VM, inspect `systemctl list-timers --all` and the service corresponding to the timer. Check `journalctl -u UNIT.service`, replacing `UNIT` with the timer basename.
+2. The jobs mount NAS shares only during a run in a private mount namespace. Check the source inside that namespace or use a separate read-only mount for verification. An idle guest normally has no backup mount.
+3. In the authorized backup environment use `restic snapshots --latest 1`. Compare the host, paths, tags and timestamp against the workload. Exclude pending tags. For Data, require `influx-daily` with the InfluxDB export. The `config-cutover` tag only covers Compose files.
+4. Schedule repository integrity checks and a sample restore. A successful timer alone cannot confirm the contents or recoverability of a snapshot.
 
-```ini linenums="1" title="/etc/systemd/system/docker-backup.service.d/mounts.conf"
-[Unit]
-RequiresMountsFor=/home/user/docker /mnt/hdd
-ConditionPathIsMountPoint=/mnt/hdd
-```
+## Restore drill
 
-```ini linenums="1" title="/etc/systemd/system/docker-backup.timer"
-[Unit]
-Description=Run docker backup hourly
+Keep recovery credentials outside the repository. Select an explicit snapshot, inspect its paths with `restic ls SNAPSHOT_ID` and restore a small representative file to an empty, restricted directory. Verify the file using the relevant application. Protect restored data as carefully as production.
 
-[Timer]
-OnCalendar=hourly
-Persistent=true
+For identity recovery, check the LDAP data and configuration, Authelia database and encryption material, and Portal identity links together. Verify the Portal export is enabled and the selected snapshot contains `sqlite/wangup-portal/portal.sqlite3`. Its volume is separate from the Compose checkout. The export retains member links, notices and events while excluding sessions and pending account changes.
 
-[Install]
-WantedBy=timers.target
-```
+Check an InfluxDB export against its manifest. For research services, verify each PgSTAC database and the availability of the dataset paths referenced by its catalog. Reconcile changes since the snapshot before switching traffic. Keep duplicate jobs and notifications disabled during recovery.
 
-## Run and verify
-
-Preview changes before the first run or after a long pause. `--delete` propagates deletions to the backup disk, and `Persistent=true` can trigger a run immediately when the timer starts.
-
-```bash linenums="1"
-findmnt --mountpoint /mnt/hdd
-sudo rsync -an --delete --itemize-changes /home/user/docker/ /mnt/hdd/docker/
-sudo systemctl daemon-reload
-sudo systemctl enable --now docker-backup.timer
-journalctl -u docker-backup.service -n 20 --no-pager
-```
-
-Look for `Finished docker-backup.service`. [Exit 24](https://www.samba.org/ftp/rsync/rsync.1.html#EXIT_VALUES) means a source file vanished during the copy. Back up Docker volumes separately. For databases, use native backups or stop the database before copying its data directory.
-
-## Daily Restic backup
-
-On physical `wangcore`, run `sudo bash /home/user/docker/backup/install.sh` to install a root-owned copy, test a NAS restore and start the first backup. Keep the source in `ops/wangcore-backup/` in sync with the deployed scripts. Store **`/etc/restic/password` separately in the admin password manager before reinstalling Core**.
-
-- The timer runs at 03:00 Taipei time. Keep 14 daily, 8 weekly and 6 monthly recovery points.
-- The repository is `/mnt/backup/wangsystem/backup/restic/wangcore`. The job requires the writable DS1823 NFS export `/volume2/wangsystem`. If LDAP is down, mount the export manually at the same path from an authorized host.
-- Each snapshot includes the Docker tree, local volume data, mount inventory and selected host configuration. Native exports replace the live database paths listed in `excludes.txt`. Research NAS mounts and container images are outside scope.
-- Reserve at least 300 GiB free on `/home` for temporary exports. Review `/home/.wangcore-backup/export` after an interrupted job. A leftover directory blocks the next run.
-
-```bash
-systemctl list-timers restic-backup.timer
-sudo journalctl -u restic-backup.service -n 40 --no-pager
-sudo /usr/local/lib/wangcore-backup/restore.sh
-sudo /usr/local/lib/wangcore-backup/restore.sh SNAPSHOT_ID /home/restore-test
-```
-
-The helper lists completed snapshots and restores into a new directory. For disaster recovery, install Restic, mount the share, recover the password file and set `RESTIC_REPOSITORY` and `RESTIC_PASSWORD_FILE` from `install.sh`. Use `restic snapshots --tag core-daily` and `restic restore SNAPSHOT_ID --verify --target /home/restore-test` on the recovery host.
-
-Rehearse in an isolated VM. Under the restore target, use `home/.wangcore-backup/export/` for SQL dumps, LDAP configuration and data LDIFs, Redis RDBs, InfluxDB backups and SQLite copies. Recreate volumes using `containers.jsonl` and `volumes.jsonl`. Check PostgreSQL collation compatibility for `local_pgdb`. Pause writers before the final migration backup so Harbor metadata and registry blobs agree. Live monitoring files may require recovery on startup.
+Record the snapshot ID, scope, restore destination, verification result and recovery time in private operations notes. Follow the [Restic restore guide](https://restic.readthedocs.io/en/stable/050_restore.html) for selective restores.

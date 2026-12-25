@@ -1,23 +1,20 @@
-# Harbor Registry
+# Harbor on Infra
 
-The lab registry, `registry.lab.wangup.org`.
+`registry.lab.wangup.org` resolves internally to `10.67.30.62`. Check `/v2/` from a compute host. An anonymous **401** is the expected registry challenge. Confirm actual access with an [authorized pull](../../../user-guide/services/harbor.md).
 
-Pin it to its internal address in each server's `/etc/hosts` (baked in at
-provisioning) so pulls stay on the 10 GbE lab switch instead of routing out through
-the campus gateway — the public path is ~60x slower.
+## After a reboot
 
-```
-192.168.250.62 registry.lab.wangup.org
-```
-
-Verify the path — want `192.168.250.62`:
+On 101, `wangup-harbor.service` starts the existing Compose project in `/home/user/docker/harbor`. It is a oneshot unit, so **active (exited)** is normal. Check container health separately.
 
 ```bash
-curl -s -o /dev/null -w '%{remote_ip}\n' https://registry.lab.wangup.org/v2/
+systemctl status wangup-harbor.service
+cd /home/user/docker/harbor && docker compose -p harbor ps -a
 ```
 
-A cached `podman pull` finishes instantly without downloading, so it proves
-nothing — check the IP, not the timing.
+| Symptom | First check |
+| --- | --- |
+| Proxy returns 404 after boot | Check the Harbor proxy and its [Traefik route](../traefik/traefik.md). |
+| Multiple containers failed with a syslog connection error | `harbor-log` must accept TCP on `127.0.0.1:1514` before the other containers start. Check the unit journal. |
+| UI loads but a pull fails | Compare the exact repository, tag, digest and project membership. Check quota for pushes. |
 
-Not a `registries.conf` mirror: the cert has no IP SAN, so pointing at the IP would
-force `insecure = true`; `/etc/hosts` keeps the name and TLS stays verified.
+Preserve the order in `tools/wangup-harbor.service`. The unit starts the log receiver, waits for the core services and then starts the remaining containers. Reserve `install.sh` for installation. Preserve the registry data, database, configuration and keys together during [recovery](../../admin/infrastructure/docker-backup.md).
