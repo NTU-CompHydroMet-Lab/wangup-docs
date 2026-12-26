@@ -1,48 +1,40 @@
 # Set up your WangUp account
 
-Use your lab username for both Portal and SSH. Portal requires MFA. SSH requires a [registered key](#upload-your-ssh-key).
+Welcome to WangUp! This guide will help you get your lab account, connect to a server and set up a folder for your research.
 
 ## Account application
 
-Ask the lab administrator for an account and a UniFi invitation. Provide your preferred username and a reachable email address. Keep passwords, authenticator setup codes and private keys to yourself.
+Send the [lab administrator](../../maintainer/team.md) your **preferred username** and **university email address**.
 
 ## Sign in
 
-The Portal is available off campus without a VPN. You need access to the email address registered with the lab to enroll your first device.
+Once the administrator confirms your account, enter your username on [Reset password](https://auth.lab.wangup.org/reset-password/step1). Follow the email link to choose your first password.
 
-1. Open [WangUp Lab](https://lab.wangup.org/). At `auth.lab.wangup.org`, enter your lab username and password.
-2. For your first device, select **Register device**. Verify your identity by email, then follow the prompts to enroll an authenticator app or security key. For an authenticator app, scan the QR code and enter the current one-time code.
-3. Review the request from **WangUp Lab** to verify your identity and read your profile. Your first successful sign-in links your lab account automatically. **Remember my approval for 30 days** skips repeat consent for the same permissions. You still need to reauthenticate to change your email or SSH keys.
-
-If sign-in succeeds but the Portal refuses access, ask the administrator to check your team membership and directory identity. Include your username, time and the page where it stopped. Omit codes, tokens and callback URLs.
-
-[Home](https://lab.wangup.org/) shows notices, maintenance windows in Taipei time and shortcuts to lab services. Open [Account](https://lab.wangup.org/account) to manage your profile.
+Open the [WangUp Portal](https://lab.wangup.org/) and follow the prompts to set up two-factor authentication. **No VPN is required.**
 
 ## Manage your account
 
-| Task | Where | Completion check |
+| Task | Account section | Control |
 | --- | --- | --- |
-| Change password | [Security](https://lab.wangup.org/account#security) → Password → Change | Use the lab sign-in service to confirm the change. |
-| Manage MFA | Security → Two-factor authentication → Manage | Test the replacement before removing your working method. |
-| Update email | Profile → Email → Edit | Enter the newest code, reauthenticate and confirm. Check the address shown under Profile. |
-| Check access | Profile → Groups | Contact the administrator about missing groups or unavailable controls. |
-
-If you cannot receive the initial verification message or lost your only factor, contact a maintainer for identity verification. **Sign out** ends both the Portal and Authelia sessions in this browser. On shared computers, also sign out of any other services you opened.
+| Change your email | [Profile](https://lab.wangup.org/account#profile) | Email → Edit |
+| Check group membership | [Profile](https://lab.wangup.org/account#profile) | Groups |
+| Change your password | [Security](https://lab.wangup.org/account#security) | Password → Change |
+| Manage two-factor authentication | [Security](https://lab.wangup.org/account#security) | Two-factor authentication → Manage |
+| Register a device | [SSH keys](https://lab.wangup.org/account#keys) | Add SSH key |
 
 ## Generate SSH key
 
-On your **own computer**, choose an unused filename and set a passphrase. Reuse an existing Ed25519 key only if you control its private half.
+Already have an Ed25519 or ECDSA (P-256, P-384 or P-521) key? [Upload its public key](#upload-your-ssh-key). To create a new pair, run this on your computer.
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/WangupServer
-ssh-keygen -lf ~/.ssh/WangupServer.pub
 ```
+
+Keep the private key on your device. [GitHub’s guide to SSH keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
 
 ## Upload your SSH key
 
-1. Open [SSH keys](https://lab.wangup.org/account#keys) → **Add SSH key**. Name the device and paste the single line from `WangupServer.pub` beginning with `ssh-ed25519`.
-2. Compare the fingerprint with the command above. Reauthenticate, confirm, then test a new SSH connection.
-3. To rotate keys, add and test the replacement first. The Portal protects your last key from removal.
+Open [Account → SSH keys](https://lab.wangup.org/account#keys) → **Add SSH key**. Name your device and paste the contents of the `.pub` file (here, `~/.ssh/WangupServer.pub`).
 
 ??? example "Screenshot placeholder · Portal SSH keys"
     ![Portal SSH keys (placeholder)](../../illustrations/screenshot-placeholder.svg)
@@ -60,14 +52,26 @@ ssh-keygen -lf ~/.ssh/WangupServer.pub
 
 ## Connect to a server { #login-into-server }
 
-Set up the [jump host](access.md#ssh) once, then run `ssh up3080` from your computer.
+Follow the [SSH setup](access.md#ssh) for the jump host and **3080**. Then connect from your computer.
+
+```bash
+ssh up3080
+```
+
+## Connect to the lab VPN
+
+Install [UniFi Endpoint](https://help.ui.com/hc/en-us/articles/31557476401687-UniFi-Endpoint-User-Guide) and enter `wangup` as the domain. Sign in with your **university email** and **lab password**, then turn on **One-Click VPN**.
+
+[VPN setup and troubleshooting](access.md#vpn) · [Other VPN clients](vpn-clients.md)
 
 ## Initialize NAS storage
 
-Sign in to [the home NAS](https://wangup26.synology.me:5001/) over VPN. Open **File Station → home**. On a compute host, verify `/home/NAS/house/$USER` before creating a project. See [storage checks](../storage/overview.md#managing-files).
+With the VPN connected, open [Home NAS](https://lab.wangup.org/services/nas/home) and sign in. Open **File Station → home** once to initialize your folder.
+
+On any compute host, open that same folder with `cd "/home/NAS/house/$USER-$(id -u)"`. [Storage paths](../storage/overview.md#locations)
 
 ??? note "NAS screenshots (outdated)"
-    Use the DSM address above. The sign-in screens and prompts depend on the NAS policy. A DSM second factor is separate from Authelia.
+    Use the Home NAS link above. The older screens below may look different.
 
     ![QuickConnect entry (outdated)](nas-quickconnection.png){ loading=lazy }
     ![NAS sign-in (outdated)](nas-login-account.png){ loading=lazy }

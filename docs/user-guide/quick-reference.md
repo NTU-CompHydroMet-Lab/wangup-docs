@@ -6,8 +6,8 @@ Set up [SSH through the jump host](onboard/access.md#ssh) once. Use the same hos
 
 | Connect | Resource |
 | --- | --- |
-| `ssh up3080` | RTX 3080 Ti, 12 GB |
-| `ssh up3090` | RTX 3090, 24 GB |
+| `ssh up3080` | RTX 3080, 10 GB |
+| `ssh up3090` | RTX 3090 Ti, 24 GB |
 | `ssh up4090` | RTX 4090, 24 GB |
 | `ssh ripper` | Threadripper, CPU only |
 
@@ -17,15 +17,20 @@ Set up [SSH through the jump host](onboard/access.md#ssh) once. Use the same hos
 
 | On a compute host | Use |
 | --- | --- |
-| `/home/NAS/house/$USER` | Personal projects and results shared across hosts |
+| `/home/NAS/house/$USER-$(id -u)` | Personal projects and results shared across hosts |
 | `/home/NAS/data` | Shared inputs, read-only |
 | `$HOME` | Per-host tools, cache and scratch |
 
-Copy a project from your computer with `rsync -avP ./project/ up3080:/home/NAS/house/YOUR_UID/project/`. Replace `YOUR_UID` with your lab username. See [transfers](storage/transfer.md).
+[Upload a project](storage/transfer.md) from your laptop.
+
+```bash
+nas=$(ssh up3080 'cd "/home/NAS/house/$USER-$(id -u)" && pwd -P')
+rsync -avP ./project/ "up3080:${nas:?}/project/"
+```
 
 ## Lab images
 
-Run these on the compute host in the [project directory](onboard/development.md). The example Compose service is named `dev`.
+The [development example](onboard/development.md) runs service `dev` on `up3080`. Run commands on that host unless indicated.
 
 | Task | Command |
 | --- | --- |
@@ -38,6 +43,7 @@ Run these on the compute host in the [project directory](onboard/development.md)
 
 ## Services
 
-- [Portal](https://lab.wangup.org/account) for email, SSH keys, password and MFA settings. Sign in with MFA from any network.
-- [Home NAS](https://wangup26.synology.me:5001/) and [data NAS](storage/synology.md) for DSM over VPN.
-- [Harbor](https://registry.lab.wangup.org/) for images, [Grafana](https://grafana.lab.wangup.org/) for dashboards and [GitHub](https://github.com/NTU-CompHydroMet-Lab) for repositories. Each service enforces its own permissions.
+- [Portal](https://lab.wangup.org/account) for your email, SSH keys, password and two-factor authentication. No VPN required.
+- [Home NAS](https://lab.wangup.org/services/nas/home) for projects and [Data NAS](https://lab.wangup.org/services/nas/data) for shared inputs. Both need [UniFi VPN](onboard/access.md#vpn).
+- [Services](https://lab.wangup.org/services) for lab chat, the lab website and the [Zotero sync address](storage/synology.md#zotero).
+- [Harbor](https://registry.lab.wangup.org/) for images, [Grafana](https://grafana.lab.wangup.org/) for dashboards and [GitHub](https://github.com/NTU-CompHydroMet-Lab) for repositories.

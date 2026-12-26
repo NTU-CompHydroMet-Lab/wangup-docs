@@ -9,7 +9,7 @@ hide:
     NTU Hydrometeorology Lab Computing
   </h1>
   <p style="font-size: 1.25rem; color: var(--md-default-fg-color--light); max-width: 40rem; margin: 0 auto 2rem auto;">
-    Compute hosts, storage and research services
+    Welcome to WangUp! Start here to use the lab’s servers, storage and research tools.
   </p>
   <a href="user-guide/onboard/account/" class="md-button md-button--primary" style="margin: 0 0.5rem;">
     Get Started
@@ -29,7 +29,7 @@ hide:
 
     ---
 
-    Register MFA, add an SSH key and initialize your NAS workspace
+    Request your account and set up your personal workspace.
 
     [:octicons-arrow-right-24: Account setup](user-guide/onboard/account.md)
 
@@ -37,7 +37,7 @@ hide:
 
     ---
 
-    SSH through the jump host, container access and VPN for DSM
+    Connect to a server or container and set up the VPN for storage.
 
     [:octicons-arrow-right-24: Connection guide](user-guide/onboard/access.md)
 

@@ -1,6 +1,6 @@
 # Cluster architecture
 
-A login node handles editing and submission. A transfer endpoint moves files. A compute node runs work assigned by the scheduler. Shared storage connects these roles. Verify the job's working directory and mounts on a compute node before scaling up.
+Submit from the login node, [transfer data](transfer.md) through the designated endpoint and run workloads on allocated compute nodes.
 
 ## Translate a workload into a request
 
@@ -11,4 +11,4 @@ A login node handles editing and submission. A transfer endpoint moves files. A 
 | MPI | Multiple tasks launched with the site-supported MPI integration | Match the MPI library and network fabric |
 | Multi-GPU training | Request GPU devices and launch workers using the framework's supported launcher | Verify one worker per intended device and the effective batch size |
 
-A resource allocation sets limits. Your application or launcher must use the assigned resources. Measure throughput, peak memory and output size on a representative sample before increasing node count. See [Slurm](slurm.md).
+Check [Slurm accounting](slurm.md) for actual memory and runtime before requesting more nodes.

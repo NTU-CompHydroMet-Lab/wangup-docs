@@ -1,6 +1,10 @@
 # Run a first Slurm job
 
-Get your system username, login node, account and partition from [your allocation](iservice.md). Replace uppercase placeholders. From your laptop, connect with `ssh HPC_USER@LOGIN_HOST`. On the login node, inspect the available partitions with `sinfo` where permitted.
+Use the username, login node, project account and partition from [your allocation](iservice.md). Connect from your laptop.
+
+```bash
+ssh HPC_USER@LOGIN_HOST
+```
 
 ## Submit a small job
 
@@ -24,7 +28,7 @@ sbatch -A PROJECT -p PARTITION check.sh
 squeue -u "$USER"
 ```
 
-Record the returned job ID. Check `check-JOB_ID.log` and, where accounting is enabled, `sacct -j JOB_ID --format=JobID,State,ExitCode,Elapsed`. Expect the allocated hostname, target CPU architecture, working directory and a zero exit code.
+Use the returned job ID to open `check-JOB_ID.log`. It shows the node, architecture and working directory. [Check job status and exit code](slurm.md).
 
 ## Interactive test
 

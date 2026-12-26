@@ -15,6 +15,8 @@ On 101, start in `/home/user/docker/traefik/`.
 | `dynamic/zotero.yml` | [Zotero sync](../../../user-guide/storage/synology.md#zotero) → `https://wangup26.synology.me:5006`. Only `/home/zotero/` and its direct child files use this route. |
 | Docker labels | Routes defined alongside the corresponding Compose project |
 
+The two Portal links at `/services/nas/home` and `/services/nas/data` require member sign-in. Traefik clears the incoming `X-WangUp-VPN` header. For those two paths only, it sets the header to `1` when the connection originates from the [UniFi VPN subnet](../../admin/infrastructure/dns.md#entry-points). Portal redirects the browser to a fixed DSM address or shows VPN instructions. DSM keeps its own firewall and account permissions. When recreating the VPN, verify the subnet in `portal.yml`, the two DNS answers, both routes and the off-VPN prompt.
+
 For a TLS failure, check the certificate name and [DNS challenge](../../cloud/cloudflare/cloudflare.md). For a 404, check the router rule. For a 502 or 504, test the backend **from 101**. A redirect to Authelia can be the intended result on a protected route.
 
 ## Research services

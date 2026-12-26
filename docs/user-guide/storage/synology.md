@@ -1,25 +1,33 @@
 # Synology DSM
 
-Connect to [UniFi VPN](../onboard/access.md#vpn) and sign in with your lab account.
+Connect to the [lab VPN](../onboard/access.md#vpn), open a NAS below and sign in with your lab account. If you already have the VPN prompt open, select **Try again**.
 
 | DSM | Open in File Station | Compute path |
 | --- | --- | --- |
-| [wangup26](https://wangup26.synology.me:5001/) | `home` for your projects | `/home/NAS/house/$USER` |
-| [wangup](https://wangup.synology.me:6110/) | `Data` for shared inputs | `/home/NAS/data` |
+| [Home NAS](https://lab.wangup.org/services/nas/home) · DS1823xs+ | `home` for your projects | `/home/NAS/house/$USER-$(id -u)` |
+| [Data NAS](https://lab.wangup.org/services/nas/data) · DS923+ | `Data` for shared inputs | `/home/NAS/data` (read-only) |
 
-Use the certificate hostname for each NAS. If the certificate does not match, check VPN DNS and the URL before entering credentials. DSM can ask for its own second factor. Manage your lab password through [Portal Security](https://lab.wangup.org/account#security).
+DSM may prompt you to set up its own two-factor authentication.
+
+??? note "DSM addresses and VPN DNS"
+    | Service | Expected HTTPS host and port | VPN DNS answer |
+    | --- | --- | --- |
+    | Home NAS | `wangup26.synology.me:5001` | `10.67.20.182` |
+    | Data NAS | `wangup.synology.me:6110` | `10.67.20.139` |
+
+    Use the hostname for TLS. If a certificate warning appears, stop before entering credentials and check [VPN DNS](../onboard/access.md#vpn).
 
 ## Zotero
 
-In **Settings → Sync → File Sync**, select **WebDAV** and **HTTPS**. Enter `zotero.lab.wangup.org/home`, sign in with your NAS credentials and select **Verify Server**. Zotero appends `/zotero/` automatically. Sync works without the VPN.
+In **Settings → Sync → File Sync**, select **WebDAV** and **HTTPS**. Copy `zotero.lab.wangup.org/home` from [Services](https://lab.wangup.org/services#storage), enter your NAS credentials and select **Verify Server**. Zotero appends `/zotero/` automatically. Sync works without the VPN.
 
 If verification fails, check WebDAV permission and the `home/zotero` folder on wangup26. Use DSM over VPN to manage files.
 
 ## File Station
 
-Open **home** on wangup26 once before using your personal folder on compute hosts. Upload a small file there and verify it from a host with `stat "/home/NAS/house/$USER/FILENAME"`. Replace `FILENAME` with the actual name.
+Open **File Station → home** once on [Home NAS](https://lab.wangup.org/services/nas/home) to create your personal folder. Files you place there appear on all four servers.
 
-Use [rsync](transfer.md) for resumable transfers. If you can enter DSM but a folder is missing, report the NAS name, share and username to the administrator. A VPN connection provides a route to DSM. Share permissions are checked separately.
+Use [rsync](transfer.md) for large transfers. If a folder is missing, send the NAS name, folder and your username to the [administrator](../../maintainer/team.md).
 
 ??? example "Screenshot placeholder · DSM personal folder"
     ![DSM personal folder (placeholder)](../../illustrations/screenshot-placeholder.svg)

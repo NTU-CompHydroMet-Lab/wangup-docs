@@ -1,18 +1,17 @@
 # Harbor registry
 
-Use [Harbor](https://registry.lab.wangup.org/) to browse the projects your account can access. The CLI uses the same hostname without `https://`. A login grants only your assigned project permissions.
+Open [Harbor](https://registry.lab.wangup.org/) to find an image for your project.
 
-1. Choose **Projects → repository → artifact**. Copy a pull command or an immutable digest.
-2. On each compute host, run `podman login registry.lab.wangup.org` at an interactive terminal.
-3. Pull the selected reference. For a published experiment, record the digest with the code revision and lockfile.
+Choose **Projects → repository → artifact**. On the compute host, replace `PROJECT/IMAGE:TAG` with the selected image.
 
 ```bash
+podman login registry.lab.wangup.org
 export LAB_IMAGE=registry.lab.wangup.org/PROJECT/IMAGE:TAG
 podman pull "$LAB_IMAGE"
 podman image inspect "$LAB_IMAGE" --format '{{.Digest}}'
 ```
 
-Replace `PROJECT/IMAGE:TAG` with your selection. To publish, request write access to the target project and follow [Build and push](../containers/building.md#building-and-pushing).
+Save the digest with your experiment. To publish, request project write access and follow [Build and push](../containers/building.md#building-and-pushing).
 
 | Error | Check |
 | --- | --- |

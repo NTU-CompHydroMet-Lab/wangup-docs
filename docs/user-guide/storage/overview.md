@@ -2,9 +2,11 @@
 
 ## Locations
 
+Home NAS names your folder `username-uid`. Run `echo "/home/NAS/house/$USER-$(id -u)"` on **3080** to see your path. Your laptop may have a different username and numeric ID.
+
 | Path on a compute host | Backing store | Use |
 | --- | --- | --- |
-| `/home/NAS/house/$USER` | DS1823xs+ | Your shared projects, checkpoints and results |
+| `/home/NAS/house/$USER-$(id -u)` | DS1823xs+ | Your shared projects, checkpoints and results |
 | `/home/NAS/data` | DS923+ | Shared datasets, read-only |
 | `$HOME` | Local disk | Dotfiles, environments, caches and scratch |
 
@@ -12,25 +14,27 @@ Project shares require separate access. [NAS capacity](../../infrastructures/com
 
 ## Managing files
 
-Before writing to the NAS, [open your DSM home](synology.md#file-station) once. Then check the mounts on the compute host.
+On first use, [connect to the VPN](../onboard/access.md#vpn) and [open your personal folder](synology.md#file-station). You can then access the same files over SSH without the VPN.
 
-```bash
-(cd "/home/NAS/house/$USER" && findmnt -T . -o SOURCE,FSTYPE,OPTIONS)
-(cd /home/NAS/data && findmnt -T . -o SOURCE,FSTYPE,OPTIONS)
-```
+??? question "Is this folder on the NAS?"
 
-Expect NFS for both paths, with `rw` for your workspace and `ro` for shared data. **If you see a local filesystem, stop before writing.** Send the hostname, path and mount output to a maintainer.
+    ```bash
+    (cd "/home/NAS/house/$USER-$(id -u)" && findmnt -T . -o SOURCE,FSTYPE,OPTIONS)
+    (cd /home/NAS/data && findmnt -T . -o SOURCE,FSTYPE,OPTIONS)
+    ```
 
-Use `du -sh "/home/NAS/house/$USER/projects"` for project usage. File-system free space and your DSM quota can differ.
+    Both paths should use NFS. The client may show `rw` even when the NAS restricts writes. Save results in your personal folder. If you see local storage, contact a maintainer before writing.
+
+Use `du -sh "/home/NAS/house/$USER-$(id -u)/projects"` for project usage. File-system free space and your DSM quota can differ.
 
 ## Speed
 
-Read large sequential files directly. For many small random reads, benchmark a representative subset on local scratch. Keep a copy of important outputs on shared storage before switching machines. Keep package caches and virtual environments local.
+Read large sequential files directly from the NAS. For many small random reads, stage a subset in `$HOME`. Keep package caches and environments local.
 
 ## Data safety
 
-Keep code and environment definitions in version control with a remote copy. Keep an independent copy of irreplaceable data. Service backups cover infrastructure state. Do not rely on them to recover a personal file.
+Lab service backups do not cover your personal projects. Keep an independent copy of irreplaceable files.
 
 ## Privacy
 
-Use `id` and `getfacl /path/to/project` to check group membership and effective access. Confirm the audience before sharing results. Never store private keys or API credentials in a shared project folder.
+Share the project folder only with its intended collaborators. Keep private keys and API credentials outside shared folders.

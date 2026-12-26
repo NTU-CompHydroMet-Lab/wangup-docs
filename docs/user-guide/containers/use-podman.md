@@ -1,6 +1,6 @@
 # Using Podman
 
-Run Podman on the compute host under your lab username. Containers and pulled images belong to that user on that machine.
+Run these commands on the host where you want to work.
 
 ## Pulling images
 
@@ -21,7 +21,7 @@ podman image inspect "$LAB_IMAGE" --format '{{.Digest}}'
     podman run --rm --userns=keep-id -v "$PWD:/workspace:ro" -w /workspace "$LAB_IMAGE" pwd
     ```
 
-    Expect `/workspace`. Changes in the disposable container layer disappear on exit.
+    This mounts the current directory read-only at `/workspace`.
 
 === "Project service"
 
@@ -37,9 +37,25 @@ podman image inspect "$LAB_IMAGE" --format '{{.Digest}}'
 
 ## Interacting with a container
 
-From your laptop, use [the container SSH alias](../onboard/development.md#container-alias) in VS Code or run `ssh myproject`. From the host, `podman compose exec dev bash` opens a shell in the same container.
+From your laptop, run `ssh myproject` using the [container alias](../onboard/development.md#container-alias). On 3080, use `podman compose exec dev bash`.
 
-For a local web tool, bind a free **host loopback** port, for example `127.0.0.1:18888:8888`. The application inside the container must listen on the container interface and require authentication. From your **laptop**, use `ssh -N -L 127.0.0.1:18888:127.0.0.1:18888 up3080` if the compute host permits forwarding. Open `http://127.0.0.1:18888` locally. The final SSH session terminates on the compute host.
+### Keep private services on loopback
+
+For a service listening on `0.0.0.0:8888` inside the container, add `"127.0.0.1:18888:8888"` to the service’s `ports` list in Compose. Keep the existing SSH mapping. Other machines cannot connect directly to this port, but other users on 3080 can. Keep authentication enabled.
+
+Apply the change with `podman compose up -d` on 3080. Open the tunnel on your laptop, then visit `http://127.0.0.1:18888` for an HTTP service.
+
+```bash
+ssh -N -L 127.0.0.1:18888:127.0.0.1:18888 up3080
+```
+
+### Sharing a service
+
+| Audience | How to connect |
+| --- | --- |
+| Your tailnet | If Tailscale runs alongside the service, [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) can share it with permitted devices without a separate SSH tunnel. |
+| Lab network | Change the mapping to `"10.67.20.236:18888:8888"` and rerun `podman compose up -d`. Anyone who can reach that port, including other jump host users, can contact the service. Require authentication and use HTTPS for sensitive data. |
+| Public website | Contact a [maintainer](../../maintainer/team.md) with the hostname, port and intended audience. A self-service request page is planned. Publishing a host port alone does not create a public URL. |
 
 ## Diagnose a service
 
@@ -53,4 +69,4 @@ For a local web tool, bind a free **host loopback** port, for example `127.0.0.1
 
 ## Cleanup
 
-Save required files to mounted storage. Stop the project with `podman compose stop`. Remove only containers and images you have identified. Inspect named volumes individually before retiring their data.
+Save results to your NAS folder before removing containers. Use `podman compose stop` to pause a project without removing it.

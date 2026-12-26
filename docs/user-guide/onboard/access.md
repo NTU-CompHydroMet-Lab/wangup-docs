@@ -2,11 +2,13 @@
 
 ## SSH
 
-All four compute hosts use the same jump host, `ssh.lab.wangup.org` on port `2222`.
+Connect to any compute host through `ssh.lab.wangup.org` on port **2222**. No VPN is required.
 
-[Upload your public key](account.md#upload-your-ssh-key), then edit `~/.ssh/config`. Replace `YOUR_UID` in both entries with your lab username. If you named your key differently, update `IdentityFile`.
+[Upload your public key](account.md#upload-your-ssh-key) to the Portal, even if it already works on a compute host. The jump host checks the Portal key.
 
-**1. Add the jump host once.**
+In `~/.ssh/config`, replace `YOUR_UID` with your lab username throughout. If you named your key differently, update `IdentityFile` in both entries.
+
+### 1. Add the jump host
 
 ```sshconfig
 Host wangup-jump
@@ -18,7 +20,11 @@ Host wangup-jump
     ForwardAgent no
 ```
 
-**2. Add the machines you use.** Replace any existing entry with the same name.
+`IdentitiesOnly yes` limits SSH to the configured keys. `ForwardAgent no` keeps your laptop’s SSH agent private. The jump works without agent forwarding.
+
+### 2. Add your compute host
+
+Copy the block for each machine you use. Replace any existing block with the same name.
 
 === "3080"
 
@@ -33,8 +39,6 @@ Host wangup-jump
         ProxyJump wangup-jump
     ```
 
-    Run `ssh up3080` or select **up3080** in VS Code Remote-SSH.
-
 === "3090"
 
     ```sshconfig
@@ -47,8 +51,6 @@ Host wangup-jump
         ForwardAgent no
         ProxyJump wangup-jump
     ```
-
-    Run `ssh up3090` or select **up3090** in VS Code Remote-SSH.
 
 === "4090"
 
@@ -63,8 +65,6 @@ Host wangup-jump
         ProxyJump wangup-jump
     ```
 
-    Run `ssh up4090` or select **up4090** in VS Code Remote-SSH.
-
 === "Ripper"
 
     ```sshconfig
@@ -78,20 +78,41 @@ Host wangup-jump
         ProxyJump wangup-jump
     ```
 
-    Run `ssh ripper` or select **ripper** in VS Code Remote-SSH.
+### 3. Connect to the server
 
-On your first connection, verify the jump host and compute host fingerprints with a maintainer. The same aliases work for [file transfers](../storage/transfer.md). [Troubleshoot SSH](../faq.md#access).
+Save `~/.ssh/config`. On your laptop, use the name after `Host` in step 2. For 3080, run
+
+```bash
+ssh up3080
+```
+
+In VS Code, select **Remote-SSH → Connect to Host** and choose the same host name. [Transfer files](../storage/transfer.md) · [Troubleshoot SSH](../faq.md#access)
 
 ### Container SSH { #connect-directly-to-a-container }
 
-With `12345:22` in [Compose](development.md#containers), `ssh up3080` opens the host and **`ssh -p 12345 up3080`** opens the container. Substitute your published port or [save a container alias for VS Code](development.md#container-alias).
+For the [Compose example](development.md#containers), use the published port to enter the container directly.
+
+```bash
+ssh -p 12345 up3080
+```
+
+[Save a container SSH alias](development.md#container-alias)
 
 ## VPN
 
-Use **UniFi Endpoint → One-Click VPN** for [DSM](../storage/synology.md). The [Portal](https://lab.wangup.org/), SSH through the jump host and [Zotero sync](../storage/synology.md#zotero) work without a VPN.
+Use the lab VPN to open [Synology DSM](../storage/synology.md). [Portal](https://lab.wangup.org/), [SSH](#ssh) and [Zotero sync](../storage/synology.md#zotero) work without it.
 
-??? question "Portal won’t open over VPN"
-    Public DNS points the Portal to Beast. With UniFi split DNS active, both lookups below should return `10.67.30.62` for the direct route to Infra.
+1. Install [UniFi Endpoint](https://help.ui.com/hc/en-us/articles/31557476401687-UniFi-Endpoint-User-Guide).
+2. Enter `wangup` as the domain. Sign in with your **university email** and **lab password**.
+3. Turn on **One-Click VPN** and open [Services → Storage](https://lab.wangup.org/services#storage). If a VPN prompt is already open, select **Try again**.
+
+If the VPN option is missing, ask the [lab administrator](../../maintainer/team.md) for access. [Other VPN clients](vpn-clients.md)
+
+??? question "I’m connected but still see VPN required"
+    Reopen [Services](https://lab.wangup.org/services) in a new browser window. If the message persists, check the DNS results below.
+
+??? question "I can’t open Portal or DSM over VPN"
+    Both lookups below should return `10.67.30.62` for Portal. [Check the two NAS addresses](../storage/synology.md) separately.
 
     === "macOS"
 
@@ -114,7 +135,7 @@ Use **UniFi Endpoint → One-Click VPN** for [DSM](../storage/synology.md). The 
         Resolve-DnsName lab.wangup.org -Type A -Server 10.67.20.1
         ```
 
-    If only the direct lookup works, check VPN DNS selection and browser secure DNS. If both fail, reconnect UniFi and check the route to the resolver. A correct lookup with a connection timeout points to routing, firewall policy or service availability.
+    If only the second lookup works, check browser secure DNS and [Tailscale](#tailscale-and-magicdns). If both fail, reconnect UniFi Endpoint.
 
 ### Tailscale and MagicDNS
 

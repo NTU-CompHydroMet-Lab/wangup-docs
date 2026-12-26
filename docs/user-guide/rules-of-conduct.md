@@ -1,6 +1,6 @@
 # Shared resource etiquette
 
-Check GPU use with `nvidia-smi`, memory with `free -h` and CPU load with `htop` before starting a job. Coordinate long runs and full-device reservations in the lab channel. Cap workers and threads, watch memory and checkpoint progress. Contact the job owner about a conflict.
+Check GPU use with `nvidia-smi`, memory with `free -h` and CPU load with `htop` before starting a job. Coordinate long runs and full-device reservations in [Discord · 哈啦區](https://discord.com/channels/1085232801722421258/1154264028823166976). Cap workers and threads, watch memory and checkpoint progress. Contact the job owner about a conflict.
 
 Use [shared datasets](storage/datasets.md) in place. Monitor personal storage and local caches. Confirm results are safely stored before retiring a workspace. Only stop your own processes and remove resources you own.
 

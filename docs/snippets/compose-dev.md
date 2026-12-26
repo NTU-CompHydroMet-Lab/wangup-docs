@@ -1,4 +1,4 @@
-This example uses the lab's [development image and Compose file](https://github.com/NTU-CompHydroMet-Lab/containerfiles/tree/main/example) on `up3080`. Choose your own container name and an unused port. For a CPU-only host such as Ripper, omit the GPU `devices` block.
+Use this example on `up3080` with the lab’s [development image](https://github.com/NTU-CompHydroMet-Lab/containerfiles/tree/main/kilin/devel). Choose your own container name and an unused port. On a CPU-only host, omit `devices`.
 
 ```yaml linenums="1" title="compose.yml"
 x-podman:
@@ -23,11 +23,11 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
 
     volumes:
-      - ${HOME}:${HOME}                         # User home
-      - /home/NAS/data:/home/NAS/data           # wangup NAS data
-      - /home/NAS/house:/home/NAS/house         # wangup26 NAS home
+      - ${HOME}:${HOME}:bind
+      - /home/NAS/data:/home/NAS/data:ro
+      - /home/NAS/house:/home/NAS/house
       - ${HOME}/.cache/uv:/opt/uv-cache         # (7)!
-      - ${HOME}/.ssh/container-keys:/etc/ssh/host_keys #
+      - ${HOME}/.ssh/container-keys:/etc/ssh/host_keys
       - /var/lib/sss/pipes:/var/lib/sss/pipes
       - /var/lib/sss/mc:/var/lib/sss/mc:ro
 
@@ -44,4 +44,6 @@ services:
 6. `12345` is the port on the compute host. The image entrypoint starts SSH on port `22` inside the container before running `sleep infinity`.
 7. The host's uv cache survives container replacement.
 
-The home bind preserves your project paths. The SSSD mounts let the image look up your account and SSH public keys. The host key directory keeps the container's SSH identity stable. Use a trusted image because it can access your home and any API keys you pass through. Leave optional API keys unset unless needed. Never paste a secret into the file.
+The [non-recursive home mount](https://github.com/NTU-CompHydroMet-Lab/containerfiles/blob/main/example/home-mount.md) skips nested mounts. The separate NAS mounts keep your project links working. SSSD provides account and SSH key lookups, and `container-keys` preserves the container’s SSH identity.
+
+Use a trusted image. It can read your home directory and any API keys you pass through. Leave optional keys unset unless needed.

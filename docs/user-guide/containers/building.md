@@ -1,6 +1,6 @@
 # Build a project image
 
-Choose a [base image](lab-images.md) that matches your target architecture and runtime. Build from a small directory with an explicit `Containerfile` and `.containerignore`. Exclude private keys, tokens, datasets, local environments and results.
+Choose a [base image](lab-images.md) for the target host. Exclude credentials, datasets, results and local environments in `.containerignore`.
 
 ## A minimal example
 
@@ -18,7 +18,7 @@ COPY train.py ./
 CMD ["python", "train.py"]
 ```
 
-Local packages and workspaces need the corresponding source files and an installation step. Keep the environment outside any directory covered by a runtime mount. Test imports as the user who will run the job. An SSH login shell may initialize a different path from a process started by the container runtime.
+This example installs dependencies only. For a local package, copy and install its source too. Keep `/opt/venv` outside the project mount.
 
 ## Building and pushing
 

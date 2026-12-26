@@ -10,10 +10,10 @@ From a machine that has both the files and approved access to the transfer endpo
 sftp -P PORT HPC_USER@TRANSFER_HOST
 ```
 
-Use `pwd` and `ls` to confirm the remote location. Change to the assigned project path, then use `put FILE` to upload or `get FILE` to download. On a system supporting rsync over SSH, use this command to resume a directory upload.
+For a resumable directory upload, use rsync if the endpoint supports SSH transfers.
 
 ```bash
 rsync -avP -e "ssh -p PORT" ./inputs/ HPC_USER@TRANSFER_HOST:PROJECT_PATH/inputs/
 ```
 
-The trailing slash copies the contents. Verify file counts and checksums after transfer. For large research collections, stage the subset covered by your data permissions. Copy results to durable storage before scratch cleanup.
+Check the transferred files and move results out of scratch before the site’s cleanup deadline.

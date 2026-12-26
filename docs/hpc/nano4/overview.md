@@ -1,6 +1,14 @@
 # Nano4
 
-Use [the Nano4 login and transfer guide](https://man.twcc.ai/@nano4-manual/BydP-_lvZg) for access restrictions. Connect with `ssh HPC_USER@nano4.nchc.org.tw` for submission or `sftp -P 2222 HPC_USER@nano4.nchc.org.tw` for data transfer.
+Use the same host for [Nano4 login and transfers](https://man.twcc.ai/@nano4-manual/BydP-_lvZg). SFTP uses port **2222**.
+
+```bash
+ssh HPC_USER@nano4.nchc.org.tw
+```
+
+```bash
+sftp -P 2222 HPC_USER@nano4.nchc.org.tw
+```
 
 ## Match the architecture
 

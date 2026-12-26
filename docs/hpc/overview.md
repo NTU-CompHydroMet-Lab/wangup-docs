@@ -10,4 +10,4 @@ Use a lab host to develop and validate a small case. For scheduled runs, choose 
 | [Taiwania 3](twnia3/overview.md) | CPU partition and thread layout |
 | [TWCC](twcc/overview.md) | Service type, project billing and storage lifetime |
 
-Start with [account access](iservice.md) and a [first Slurm job](quickstart.md). Keep compute off login nodes. Use [transfer endpoints](transfer.md) for large datasets. Record the active account, queue, code revision, environment, job ID and output location for each run.
+Start with [account access](iservice.md), [transfer inputs](transfer.md) and [submit a small Slurm job](quickstart.md).

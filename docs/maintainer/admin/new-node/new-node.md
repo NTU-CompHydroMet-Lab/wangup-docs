@@ -25,7 +25,7 @@ getsubids YOUR_UID
 getsubids -g YOUR_UID
 ```
 
-Verify the numeric UID and GID against LDAP and NAS. Allocate non-overlapping subordinate ranges for rootless Podman. Confirm local home creation and an interactive shell. No routine member needs administrative rights.
+Verify the numeric UID and GID against LDAP and NAS. Check `subid: sss` and compare [subordinate ID ranges](../new-account/new-account.md#podman-ids) against a working host. Confirm local home creation and an interactive shell. No routine member needs administrative rights.
 
 ## Storage and containers
 

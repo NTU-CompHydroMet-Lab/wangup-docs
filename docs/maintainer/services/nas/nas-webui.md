@@ -11,7 +11,7 @@ Use the certificate hostname for [DSM](../../../user-guide/storage/synology.md).
 
 | NAS | Export | Client and use |
 | --- | --- | --- |
-| DS1823xs+ | `/volume2/homes` | Four compute hosts, read/write. Personal path is `/home/NAS/house/$USER`. |
+| DS1823xs+ | `/volume2/homes` | Four compute hosts, read/write. Personal path is `/home/NAS/house/$USER-$(id -u)`. |
 | DS1823xs+ | `/volume1/Custom` | Research project only. Check the project's DSM ACL separately from the client subnet. |
 | DS1823xs+ | `/volume2/wangsystem` | Infra 101 · `10.67.30.62` · backup |
 | DS1823xs+ | `/volume2/sensors` | Data 102 · `10.67.30.102` · backup |

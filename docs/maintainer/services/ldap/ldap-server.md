@@ -20,7 +20,7 @@ Infra 101 runs the `ldap`, `authelia` and `wangup-portal` Compose projects under
 | Only SSH key editing is missing | Check the `ldapPublicKey` object class. A registered key must be visible to SSSD on both 110 and the destination host. |
 | A reviewed change fails | Check the audit outcome and current record. A new login identity or changed `entryCSN` invalidates the review. |
 
-The first successful login creates the identity link automatically. A sensitive change requires fresh authentication by the same member. The writer targets the linked record and only updates `mail` or `sshPublicKey`. Password changes stay with Authelia.
+For new members, use the [first password procedure](../../admin/new-account/new-account.md#first-password). The first successful login creates the identity link automatically. A sensitive change requires fresh authentication by the same member. The writer targets the linked record and only updates `mail` or `sshPublicKey`. Password changes stay with Authelia.
 
 ## Portal notices
 

@@ -1,12 +1,12 @@
 # Containers on WangUp
 
-Compute hosts run **rootless Podman** under your lab account. Images and containers are local to each host. Keep project files and checkpoints on a [NAS mount](../storage/overview.md#locations).
+Run Podman on the compute host. Images and containers stay on that host. Put shared work in [your NAS folder](../storage/overview.md#locations).
 
 ## Choose a workflow
 
 === "Development"
 
-    Use the [lab Compose file](../onboard/development.md#containers) for VS Code and SSH. It maps your lab identity, NAS paths and the container SSH port. Start it in your project directory on the compute host.
+    Save the [lab Compose file](../onboard/development.md#containers) in your project directory for VS Code and SSH access.
 
     ```bash
     podman compose up -d
@@ -15,7 +15,7 @@ Compute hosts run **rootless Podman** under your lab account. Images and contain
 
 === "One command"
 
-    To run a tool on shared data, choose a [Harbor image](../services/harbor.md) with the tool installed. This example lists the datasets visible to your account inside a disposable container.
+    Set `LAB_IMAGE` to a [Harbor image](../services/harbor.md) with `ls` to list the shared datasets.
 
     ```bash
     podman run --rm --userns=keep-id --group-add keep-groups \
@@ -27,7 +27,7 @@ Compute hosts run **rootless Podman** under your lab account. Images and contain
 
 ## Docker vs Podman
 
-When adapting a Docker project, check the [lab Compose settings](lab-images.md#recommended-compose-file) for UID mapping, supplementary groups and GPU access. A container running as root cannot grant you extra NAS permissions.
+For a Docker project, copy the [lab Compose settings](lab-images.md#recommended-compose-file) for `keep-id`, `keep-groups`, NAS paths and GPU access.
 
 Before leaving a service unattended, check `loginctl show-user "$USER" -p Linger`. With lingering disabled, the service can stop after your last login ends.
 

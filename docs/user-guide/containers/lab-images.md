@@ -1,10 +1,10 @@
 # Choose an image
 
-Open [Harbor](../services/harbor.md) and check the project, available tags, architecture and pull permission. Use the full repository path. A mutable tag such as `latest` may point to a different build next week. Save a digest for published runs.
+Copy the full image path from [Harbor](../services/harbor.md). Record the digest for published runs because tags can change.
 
 ## Development images
 
-Look for `library/devel` if your project uses the lab base. Check the selected tag for a shell, uv, CUDA libraries and any startup command. Personal images such as `kilin/devel` may include owner-specific tools. Prefer a project-owned build for reproducible work.
+Check `library/devel` for the lab base. The [development example](../onboard/development.md#containers) uses `kilin/devel` with an SSH entrypoint. Check the selected tag before substituting another image.
 
 ```bash
 podman image inspect "$LAB_IMAGE" --format '{{.Architecture}} {{.Digest}}'
@@ -13,11 +13,11 @@ podman image inspect "$LAB_IMAGE" --format '{{.Config.Entrypoint}} {{.Config.Cmd
 
 ## Service images
 
-Preserve the service entrypoint. Put persistent database files on a managed volume. Publish only the required address and port. For a single-user notebook, use a [loopback port and an SSH tunnel](use-podman.md#interacting-with-a-container). A published port on a shared host can be reachable by other users.
+Keep the service entrypoint and mount persistent storage. For a private service, use a [loopback port and SSH tunnel](use-podman.md#interacting-with-a-container). [Sharing options](use-podman.md#sharing-a-service)
 
 ## Tool images
 
-For single-command tools, bind only the required inputs and an output directory. Check whether the tool is the image entrypoint before appending a command. Record the version and arguments with the output.
+Mount `/home/NAS/data` read-only and write results to your project folder. [Run a single command](intro.md#choose-a-workflow)
 
 ## Recommended Compose file
 

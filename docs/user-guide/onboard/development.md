@@ -1,21 +1,47 @@
 # Development
 
-Use VS Code on your laptop, run Podman on `up3080` and keep the project on the NAS. Run the commands below on 3080 unless marked otherwise.
+This example uses Podman on `up3080` and a project on [Home NAS](../storage/synology.md). Run commands on 3080 unless marked otherwise.
 
 ## Set up your workspace
 
 [Connect to 3080](access.md#ssh) and [verify your NAS mount](../storage/overview.md#managing-files) before creating the project.
 
 ```bash
-cd "/home/NAS/house/$USER" && mkdir -p projects/demo && cd projects/demo
+nas="/home/NAS/house/$USER-$(id -u)"
+cd "$nas" && mkdir -p projects/demo datasets && cd projects/demo
 ```
 
 ??? note "Optional shortcuts on each host"
-    If `~/projects` and `~/datasets` are unused, link them to the shared paths.
+    **Projects and personal datasets**
+
+    These shortcuts open your own NAS folders on every host. The lab’s read-only datasets stay at `/home/NAS/data`. Skip any shortcut whose name is already in use.
 
     ```bash
-    ln -s "/home/NAS/house/$USER/projects" "$HOME/projects"
-    ln -s /home/NAS/data "$HOME/datasets"
+    nas="/home/NAS/house/$USER-$(id -u)"
+    ln -sT "$nas/projects" ~/projects
+    ln -sT "$nas/datasets" ~/datasets
+    ```
+
+    **Agent settings and history**
+
+    Linking `~/.claude` or `~/.codex` lets you resume work across hosts. Use a private directory and check its NAS permissions first. These folders can contain tokens and transcripts. Keep live databases local if you run agents on several hosts at once.
+
+    ```bash
+    nas="/home/NAS/house/$USER-$(id -u)"
+    mkdir -p -m 700 "$nas/.dotfiles/.claude" "$nas/.dotfiles/.codex"
+    ln -sT "$nas/.dotfiles/.claude" ~/.claude
+    ln -sT "$nas/.dotfiles/.codex" ~/.codex
+    ```
+
+    **App settings**
+
+    Share individual tools under `~/.config` to keep shortcuts and editor settings consistent. Leave machine-specific paths, sockets and caches local. Link only folders you have already set up on the NAS.
+
+    ```bash
+    nas="/home/NAS/house/$USER-$(id -u)"
+    mkdir -p ~/.config
+    test -d "$nas/.dotfiles/.config/nvim" && ln -sT "$nas/.dotfiles/.config/nvim" ~/.config/nvim
+    test -d "$nas/.dotfiles/.config/tmux" && ln -sT "$nas/.dotfiles/.config/tmux" ~/.config/tmux
     ```
 
 ## VS Code Remote
@@ -31,11 +57,17 @@ podman login registry.lab.wangup.org
 ss -H -ltn 'sport = :12345'
 ```
 
-Check that the NAS paths are mounted and that `~/.cache/uv` and `~/.ssh/container-keys` exist on the host. Save the following as `compose.yml`. If Harbor lists a different tag, use the one available to your project.
+Create the local cache and SSH host key directories on 3080. Save the example as `compose.yml` in the project directory and set the image tag and port you chose.
+
+```bash
+mkdir -p ~/.cache/uv ~/.ssh/container-keys
+```
 
 --8<-- "snippets/compose-dev.md"
 
-The published port is reachable by other members via the jump host. [Keep private tools on loopback](../containers/use-podman.md#interacting-with-a-container). Start the container on 3080 and check the SSH port.
+Other members can reach the published SSH port through the jump host. [Keep private services on loopback](../containers/use-podman.md#interacting-with-a-container) or [publish a shared service](../containers/use-podman.md#sharing-a-service).
+
+Start the container and check the SSH port.
 
 ```bash
 podman compose up -d
@@ -47,7 +79,13 @@ Use your container name in the last command. You should see the host port you ch
 
 ### Connect from your laptop { #container-alias }
 
-Run `ssh -p 12345 up3080`. To use the same connection in VS Code, add this entry to `~/.ssh/config` on your laptop, using the same lab username and key as in [SSH setup](access.md#ssh).
+Use the port you published on 3080 to connect directly to the container.
+
+```bash
+ssh -p 12345 up3080
+```
+
+To reuse this connection in a terminal, editor or file transfer tool, add an alias to `~/.ssh/config`. Use the same username, key and jump host as in [SSH setup](access.md#ssh).
 
 ```sshconfig
 Host myproject
@@ -56,10 +94,15 @@ Host myproject
     User YOUR_UID
     IdentityFile ~/.ssh/WangupServer
     IdentitiesOnly yes
+    ForwardAgent no
     ProxyJump wangup-jump
 ```
 
-Choose **Remote-SSH → Connect to Host → myproject**. Open `/home/NAS/house/YOUR_UID/projects/demo`. The container prompt should show the `hostname` from Compose.
+```bash
+ssh myproject
+```
+
+In VS Code, choose **Remote-SSH → Connect to Host → myproject**. Open the same `projects/demo` folder on Home NAS.
 
 ??? example "Screenshot placeholder · VS Code Remote-SSH"
     ![VS Code Remote-SSH (placeholder)](../../illustrations/screenshot-placeholder.svg)
@@ -76,4 +119,4 @@ Choose **Remote-SSH → Connect to Host → myproject**. Open `/home/NAS/house/Y
 
 ## Stopping and restarting
 
-Exit the container shell with `exit`. On the host, `podman compose stop` stops the services and `podman compose start` resumes them. Before recreating a service, check that work you need is on a mounted path. See [Podman checks](../containers/use-podman.md).
+On the host, use `podman compose stop` and `podman compose start`. Save changes to a mounted folder before recreating the container. [Podman troubleshooting](../containers/use-podman.md#diagnose-a-service)
