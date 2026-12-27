@@ -16,4 +16,6 @@ Review changed articles, image captions, links and the search index. The privacy
 
 The GitHub Pages workflow publishes pushes to `main`. Treat all content, including search text and unused assets, as publishable. Keep secrets, real enrollment codes and private incident logs out of this repository. Exclude unfinished pages and unused screenshots explicitly.
 
-The authenticated Portal copy at `/docs/` is packaged separately by `wangup-ansible/portal/handbook/`. It adds the Portal return button and shared theme. Review executable assets and test the package before deploying a new Portal release.
+The workflow builds once in strict mode and publishes the checked site to `gh-pages`. The generated `build-info.json` records the full source commit and SHA-256 of each build file. To check it locally after a clean build, run `GITHUB_SHA=$(git rev-parse HEAD) uv run --frozen python .github/site_manifest.py`.
+
+The member Portal imports the published site separately. Articles can update automatically. Changes to scripts, styles, SVGs or theme markup may require an additional review before they appear in the Portal.
