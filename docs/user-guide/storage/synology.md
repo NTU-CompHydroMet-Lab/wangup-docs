@@ -2,7 +2,7 @@
 
 Connect to the [lab VPN](../onboard/access.md#vpn), open a NAS below and sign in with your lab account. If you already have the VPN prompt open, select **Try again**.
 
-**DSM times out with Tailscale or another VPN connected?** [Check the NAS address your computer is using](../onboard/access.md#check-vpn-dns).
+**Use One-Click VPN on its own when possible.** If you need Tailscale or another VPN at the same time and DSM times out, [check the NAS address your computer is using](../onboard/access.md#check-vpn-dns).
 
 | DSM | Open in File Station | Compute path |
 | --- | --- | --- |

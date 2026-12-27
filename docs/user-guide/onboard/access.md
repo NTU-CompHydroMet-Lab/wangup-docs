@@ -106,8 +106,8 @@ Use the lab VPN to open [Synology DSM](../storage/synology.md). [Portal](https:/
 2. Enter `wangup` as the domain. Sign in with your **university email** and **lab password**.
 3. Turn on **One-Click VPN** and open [Services → Storage](https://lab.wangup.org/services#storage). If a VPN prompt is already open, select **Try again**.
 
-!!! warning "Using more than one VPN or computer?"
-    **Tailscale or another VPN on this computer.** If DSM times out, [check which DNS answer you get](#tailscale-and-magicdns). Keep both VPNs on if everything works.
+!!! warning "Use one VPN at a time when possible"
+    One-Click alone is enough for DSM. Need Tailscale or another VPN too? If DSM times out or the Portal still asks for a VPN, [check DNS](#check-vpn-dns).
 
     **One-Click on two computers.** Disconnect the other computer before switching. [One UniFi account supports one computer and one mobile device at a time](https://community.ui.com/questions/One-Click-VPN-IP-Address-Conflict/f4fddcb6-3bbc-4b42-a0c2-6c674265a90b). Two computers can interrupt each other even when both say *Connected*.
 
@@ -117,6 +117,8 @@ If the VPN option is missing, ask the [lab administrator](../../maintainer/team.
     Reopen [Services](https://lab.wangup.org/services) after connecting. If the prompt persists, run the [DNS checks](#check-vpn-dns) for `lab.wangup.org`. The Portal also opens on its public address, even when it cannot detect the VPN.
 
 ### Tailscale and MagicDNS
+
+For DSM alone, use One-Click. To use Tailscale Serve at the same time, connect both VPNs and try opening DSM and your Serve URL. If both work, keep your settings.
 
 Split tunneling routes traffic to lab IPs. If DNS gives your browser a public IP for `wangup26.synology.me`, Home NAS can still time out. **Open DSM by hostname and port.** The IPs below are for checking DNS. The HTTPS certificates cover the hostnames.
 
