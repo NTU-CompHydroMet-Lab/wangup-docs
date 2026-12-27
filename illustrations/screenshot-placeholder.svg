@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="103" viewBox="0 0 700 103" role="img" aria-labelledby="title">
+  <title id="title">Screenshot placeholder</title>
+  <rect x="1" y="1" width="698" height="101" rx="12" stroke="#8396b8" stroke-opacity=".72" stroke-width="2" stroke-dasharray="7 6" fill="#819bf1" fill-opacity=".08"/>
+  <g transform="translate(193 30)" fill="none" stroke="#6887cc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1" y="1" width="52" height="41" rx="5"/>
+    <path d="M1 11h52M8 6h1m5 0h1m5 0h1M10 34l10-10 8 7 6-5 10 8"/>
+    <circle cx="38" cy="19" r="2.7"/>
+  </g>
+  <text x="269" y="59" fill="#6887cc" font-family="system-ui,sans-serif" font-size="21" font-weight="600">Screenshot placeholder</text>
+</svg>
