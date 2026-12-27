@@ -8,8 +8,8 @@
 ??? question "I cannot receive a code or I lost my MFA device"
     Check your university inbox and spam folder. For email changes, use the newest code. If you lost access to your mailbox or device, [contact a maintainer](../maintainer/team.md#maintainer).
 
-??? question "Lab names resolve publicly while VPN is connected"
-    Compare the [system lookup and lab resolver](onboard/access.md#vpn). Test a full MagicDNS name separately.
+??? question "DSM times out with both One-Click VPN and Tailscale connected"
+    [Compare your computer’s DNS answer with WangUp DNS](onboard/access.md#check-vpn-dns). If only the second is correct, [keep MagicDNS and Tailscale Serve working alongside One-Click](onboard/access.md#keep-tailscale-serve-and-magicdns).
 
 ??? question "SSH fails on the way to a compute host"
     If `wangup-jump` rejects the key, [upload your public key](onboard/account.md#upload-your-ssh-key) and check the username and key in [both SSH entries](onboard/access.md#ssh). If only the container fails, check its [published port](onboard/development.md#containers).

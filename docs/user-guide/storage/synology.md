@@ -2,6 +2,8 @@
 
 Connect to the [lab VPN](../onboard/access.md#vpn), open a NAS below and sign in with your lab account. If you already have the VPN prompt open, select **Try again**.
 
+**DSM times out with Tailscale or another VPN connected?** [Check the NAS address your computer is using](../onboard/access.md#check-vpn-dns).
+
 | DSM | Open in File Station | Compute path |
 | --- | --- | --- |
 | [Home NAS](https://lab.wangup.org/services/nas/home) · DS1823xs+ | `home` for your projects | `/home/NAS/house/$USER-$(id -u)` |

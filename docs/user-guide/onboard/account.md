@@ -62,6 +62,9 @@ ssh up3080
 
 Install [UniFi Endpoint](https://help.ui.com/hc/en-us/articles/31557476401687-UniFi-Endpoint-User-Guide) and enter `wangup` as the domain. Sign in with your **university email** and **lab password**, then turn on **One-Click VPN**.
 
+!!! tip "Using Tailscale or another VPN?"
+    Try opening [Home NAS](https://lab.wangup.org/services/nas/home) with both connected. If it works, keep your settings. If DSM times out or the Portal still asks for a VPN, [check DNS and keep your Tailscale Serve links working](access.md#tailscale-and-magicdns).
+
 [VPN setup and troubleshooting](access.md#vpn) · [Other VPN clients](vpn-clients.md)
 
 ## Initialize NAS storage
