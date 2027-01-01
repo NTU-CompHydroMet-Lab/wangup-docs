@@ -2,6 +2,8 @@
 
 This site uses MkDocs Material. The source for member, HPC and maintainer guides lives in `docs/`. Navigation and exclusions are in `mkdocs.yml`. Shared Compose examples come from `docs/snippets/`.
 
+Publish current instructions and reusable examples here. Keep deployment scripts with their services. Track open questions, migration decisions and troubleshooting notes in the appropriate issue. Use a private issue for internal details.
+
 ## English and Traditional Chinese
 
 Keep English in `page.md` and Taiwan Traditional Chinese in the adjacent `page.zh-TW.md`. The English URL stays unchanged. The language menu opens the same article under `zh-TW/` or switches back to English.
