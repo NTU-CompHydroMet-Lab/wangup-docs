@@ -12,6 +12,10 @@
 
 開啟 [WangUp Portal](https://lab.wangup.org/)，依畫面提示設定雙因素驗證。**不需要連 VPN。**
 
+使用個人裝置時，可在密碼或驗證碼頁勾選「信任這個瀏覽器 30 天」。登出或清除 Cookie 後需要重新驗證。
+
+加入 [GitHub 組織](../../maintainer/admin/new-account/new-account.md#github-membership)時，請提供 GitHub 使用者名稱，並用受邀帳號接受邀請。
+
 ## 管理帳號 { #manage-your-account }
 
 | 想做的事 | Account 區塊 | 操作項目 |
@@ -34,7 +38,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/WangupServer
 
 ## 上傳 SSH 公鑰 { #upload-your-ssh-key }
 
-開啟 [Account → SSH keys](https://lab.wangup.org/account#keys)，按 **Add SSH key**，填寫裝置名稱，貼上 `~/.ssh/WangupServer.pub` 的內容。
+開啟 [Account → SSH keys](https://lab.wangup.org/account#keys)，按 **Add SSH key**，貼上 `~/.ssh/WangupServer.pub` 的完整一行。**Key name** 會取代公鑰末尾的註解。
 
 ??? example "待補截圖 · Portal SSH 公鑰"
     ![Portal 的 SSH 公鑰清單（示意圖）](../../illustrations/screenshot-placeholder.svg)

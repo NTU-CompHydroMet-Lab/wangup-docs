@@ -12,6 +12,10 @@ Once the administrator confirms your account, enter your username on [Reset pass
 
 Open the [WangUp Portal](https://lab.wangup.org/) and follow the prompts to set up two-factor authentication. **No VPN is required.**
 
+On a personal device, select **Trust this browser for 30 days** on the password or verification code screen. Signing out or clearing cookies ends that trust.
+
+To join the [GitHub organization](../../maintainer/admin/new-account/new-account.md#github-membership), share your GitHub username and accept the invitation with that account.
+
 ## Manage your account
 
 | Task | Account section | Control |
@@ -34,7 +38,7 @@ Keep the private key on your device. [GitHub’s guide to SSH keys](https://docs
 
 ## Upload your SSH key
 
-Open [Account → SSH keys](https://lab.wangup.org/account#keys) → **Add SSH key**. Name your device and paste the contents of the `.pub` file (here, `~/.ssh/WangupServer.pub`).
+Open [Account → SSH keys](https://lab.wangup.org/account#keys) → **Add SSH key**. Paste the full line from `~/.ssh/WangupServer.pub`. **Key name** replaces any comment at the end of the line.
 
 ??? example "Screenshot placeholder · Portal SSH keys"
     ![Portal SSH keys (placeholder)](../../illustrations/screenshot-placeholder.svg)

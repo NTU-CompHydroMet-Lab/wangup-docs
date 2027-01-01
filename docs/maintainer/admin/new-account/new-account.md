@@ -5,9 +5,9 @@ For a new member, collect a **preferred username** and **university email addres
 ## Adding new users
 
 1. In LDAP Account Manager, create a POSIX account under `ou=people,dc=wangup`. Check that the username and numeric UID are unused, including on the NAS. Set the primary GID, home directory and interactive login shell to match a regular lab account. Enter one verified `mail` address.
-2. In **Unix → Edit groups**, explicitly add the username to `team` (`memberUid`). The Portal can recognize a primary group, but the Authelia password ACL checks explicit membership. Grant project groups separately.
+2. In **Unix → Edit groups**, explicitly add the username to `team` (`memberUid`). The Portal can recognize a primary group, but the Authelia password ACL checks explicit membership. Add the member to each assigned host group (`ssh-up3080`, `ssh-up3090`, `ssh-up4090`, or `ssh-ripper`). Grant project groups separately.
 3. In **SSH public key**, add the `ldapPublicKey` extension. Leave the key empty for the member to fill in. Check the object class after saving the account with the [initial password](#first-password).
-4. Check [Podman IDs](#podman-ids), [NAS permissions](storage.md) and [VPN enrollment](#member-vpn). Check any project-specific Harbor or data access with the project owner.
+4. Check [Podman IDs](#podman-ids), [NAS permissions](storage.md), [VPN enrollment](#member-vpn) and [GitHub membership](#github-membership). Check any project-specific Harbor or data access with the project owner.
 5. Give the member their username and the two public links below. A mentor can share these before the member can read Portal Docs.
 
 ### First password { #first-password }
@@ -45,6 +45,14 @@ In the `wangup` workspace, assign the member’s verified university email to **
 
 Have the member enter `wangup` in UniFi Endpoint, sign in with their university email and lab password, confirm that One-Click VPN appears and open both [DSM links](../../../user-guide/storage/synology.md) from the VPN. If the link returns to the VPN prompt, check [DNS and routing](../infrastructure/dns.md#entry-points). If DSM opens but a folder is missing, check the [NAS account](storage.md).
 
+### GitHub organization { #github-membership }
+
+1. Ask for the member's GitHub username and confirm the profile. Their lab and GitHub usernames may differ.
+2. An organization owner opens [NTU-CompHydroMet-Lab → People](https://github.com/orgs/NTU-CompHydroMet-Lab/people), selects **Invite member**, enters the GitHub username and chooses **Member**. Add the appropriate project team if needed.
+3. Ask the member to accept the invitation using that account. If it expires, confirm the username and [send a new invitation](https://docs.github.com/en/organizations/managing-membership-in-your-organization/inviting-users-to-join-your-organization).
+
+Linking a GitHub account in Portal does not grant organization membership.
+
 ## Portal identity
 
 The first successful sign-in binds the verified OIDC issuer and subject to the LDAP `entryUUID` automatically. No manual Portal registration is required. [Troubleshoot login and editing](../../services/ldap/ldap-server.md#portal-access).
@@ -54,15 +62,25 @@ Before closing the request, ask the member to confirm each result with their own
 | Check | Expected result |
 | --- | --- |
 | [Account](https://lab.wangup.org/account) | The member sets their password, enrolls a device and sees their username and groups. Email and SSH key controls are available. |
+| [GitHub](#github-membership) | Confirm membership in People. If project access was assigned, have the member open the intended private repository. |
+| [VPN and DSM](#member-vpn) | Connect to One-Click VPN, sign in to both DSM sites and open **File Station → home** on the Home NAS. |
 | [SSH](../../../user-guide/onboard/access.md#ssh) | The member uploads a public key, then starts a fresh connection through [Bastion](../../hardwares/network/network.md#bastion) to an assigned host. |
 | [Storage](storage.md) | The member opens their personal folder, can write there and can read the assigned datasets from the host and their container. |
 | [Development](../../../user-guide/onboard/development.md#containers) | The member can pull an authorized image and start a rootless container on the intended host. |
 
 ## Recovery and departure
 
-Verify identity independently before replacing an inaccessible mailbox or resetting a lost factor. For a lost private key, revoke the affected public key promptly and check account activity. Keep the member's other working keys.
+Verify identity independently before replacing an inaccessible mailbox or resetting a lost factor. If a private key is lost, revoke its public key on every account using it and review account activity. Removing a key in the Portal only affects the signed-in account.
 
-On departure, disable directory and Portal access, revoke sessions, remove UniFi site and VPN grants, and review project memberships and service tokens. Check host-local keys, running jobs, containers and scheduled tasks. Transfer ownership of retained files before reassigning IDs or removing any data. Test a fresh sign-in after caches refresh.
+For new SSH connections, `guests` and `graduate` override `team` on [Bastion](../infrastructure/dns.md) and each host’s `ssh-<host>` group on the compute hosts. Host policy also affects scheduled tasks using PAM. Review existing sessions and tunnels separately.
+
+In the lab images `library/devel` 0.12 and `kilin/devel` 0.21, container SSH checks the owner and `ssh-<host>` group on each new connection. `guests` and `graduate` take precedence. OpenSSH gets group membership through NSS and can retrieve keys through SSSD. Check `/run/host-hostname` and `sshd -T` in the container if access differs from the host.
+
+Group changes take effect after cache refresh. Review existing sessions and published ports on every compute host. Older and user-managed containers may have different SSH rules.
+
+To archive an account, add it to `graduate` and remove it from `team`, all `ssh-<host>` groups and `publishers`. Check the primary group for residual grants. Preserve the UID, personal group and files. Verify identity and email before restoring approved access.
+
+On departure, remove the host groups, disable directory and Portal access, revoke sessions, remove UniFi site and VPN grants, and review GitHub organization and team memberships, individual NAS permissions and service tokens. Check host-local keys, running jobs, containers and scheduled tasks. Transfer ownership of retained files before reassigning IDs or removing any data. Test a fresh sign-in after caches refresh.
 
 ??? example "Screenshot placeholder · LDAP Account Manager"
     ![LDAP Account Manager (placeholder)](../../../illustrations/screenshot-placeholder.svg)
