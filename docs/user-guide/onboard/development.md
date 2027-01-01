@@ -65,7 +65,7 @@ mkdir -p ~/.cache/uv ~/.ssh/container-keys
 
 --8<-- "snippets/compose-dev.md"
 
-Other members can reach the published SSH port through the jump host. [Keep private services on loopback](../containers/use-podman.md#interacting-with-a-container) or [publish a shared service](../containers/use-podman.md#sharing-a-service).
+Other members can reach the published SSH port through the jump host. [Keep private services on loopback](../containers/use-podman.md#interacting-with-a-container) or [publish a shared service](../containers/publish.md).
 
 Start the container and check the SSH port.
 

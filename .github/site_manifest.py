@@ -22,9 +22,15 @@ def publish(site, source):
     required = {"index.html", "user-guide/onboard/access/index.html", "search/search_index.json"}
     if not required <= files.keys() or not any(name.endswith(".js") for name in files):
         raise ValueError("Missing guide, search index or scripts")
+    pages = {name for name in files if name == "index.html" or name.endswith("/index.html")}
+    english = {name for name in pages if not name.startswith("zh-TW/")}
+    translated = {name.removeprefix("zh-TW/") for name in pages if name.startswith("zh-TW/")}
+    if english != translated:
+        raise ValueError(f"Unpaired handbook pages: {sorted(english ^ translated)}")
     docs = json.loads((site / "search/search_index.json").read_bytes())["docs"]
-    if not docs or not any(doc["location"] == "user-guide/onboard/access/" for doc in docs):
-        raise ValueError("Access guide is missing from the search index")
+    indexed = {doc["location"].split("#")[0] + "index.html" for doc in docs}
+    if pages != indexed:
+        raise ValueError(f"Search index differs from handbook: {sorted(pages ^ indexed)}")
     manifest.write_text(json.dumps({"source": source, "files": files}, indent=2) + "\n")
     print(f"{source}: {len(files)} files, {len(docs)} search entries")
 

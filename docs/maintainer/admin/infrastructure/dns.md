@@ -4,6 +4,15 @@ Beast provides internal answers. Public DNS publishes the approved edge names. U
 
 ## Entry points
 
+### Research websites
+
+A member request reserves a single label under `custom.wangup.org`. Wildcard DNS sends requests to the edge. Traefik uses a shared DNS-01 certificate for `*.custom.wangup.org` and a separate Host rule for each approved site. An unpublished name can pass TLS and still return 404. The certificate does not cover the parent or nested names.
+
+For [self-service sites](../../../user-guide/containers/publish.md), the gateway checks the owner of each backend TCP connection. The restricted local account is independent of the member account. Team and Personal sites also need the access gate and protected host ports. Test both denied access and successful access. Removing a website leaves the backend running and the wildcard certificate in place.
+
+### Other entry points
+
+
 | Client | Entry | Destination |
 | --- | --- | --- |
 | Public web | Approved HTTPS names → Beast WAN 443 | Infra 101 → Traefik → service |

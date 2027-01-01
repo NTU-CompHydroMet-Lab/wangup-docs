@@ -5,8 +5,10 @@ description = "Hydrometerology Lab Computing Documentation"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "jieba>=0.42.1",
     "mkdocs>=1.5.3",
     "mkdocs-glightbox>=0.5.2",
     "mkdocs-material>=9.5.0",
+    "mkdocs-static-i18n>=1.3,<2",
     "pymdown-extensions>=10.7",
 ]

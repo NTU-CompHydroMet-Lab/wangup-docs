@@ -2,6 +2,14 @@
 
 This site uses MkDocs Material. The source for member, HPC and maintainer guides lives in `docs/`. Navigation and exclusions are in `mkdocs.yml`. Shared Compose examples come from `docs/snippets/`.
 
+## English and Traditional Chinese
+
+Keep English in `page.md` and Taiwan Traditional Chinese in the adjacent `page.zh-TW.md`. The English URL stays unchanged. The language menu opens the same article under `zh-TW/` or switches back to English.
+
+Link to the English Markdown filename in both versions. MkDocs resolves the translated page. Preserve fragment IDs in translated headings, for example `## 撤下網站 { #remove-a-website }`. Keep UI labels as shown in the app. Put shared code in `docs/snippets/` and exclude the snippet from navigation and the build in `mkdocs.yml`.
+
+Add translated navigation labels in `mkdocs.yml`. If search splits a technical term, add it to `search-zh-TW.txt` and test the exact query. Run builds from the repository root.
+
 ## Preview and check
 
 ```bash

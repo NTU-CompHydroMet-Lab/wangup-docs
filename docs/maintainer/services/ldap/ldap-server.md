@@ -37,13 +37,13 @@ The `app_notice` table shares the Portal SQLite database in the `wangup-portal_s
 
 ## Release checks
 
-- Run `bash portal/deploy/check-edge.sh` from the private operations checkout over VPN. This checks TLS, Discovery, the authorization request and callback policy. Complete a real sign-in separately.
+- Connect to the VPN and run `bash deploy/check-edge.sh` from the private `wangup-portal` checkout. This checks TLS, Discovery, the authorization request and callback policy. Complete a real sign-in separately.
 - The Portal web service uses `compose.yaml`, `compose.write.yaml` and `compose.smtp.yaml` together. Starting with the base file alone can omit write or mail settings.
 - For an Authelia upgrade, verify the WangUp login theme, first-device registration and reauthentication. Keep the matching upstream backend and UI versions together.
 - [Recovery](../../admin/infrastructure/docker-backup.md#restore-drill) needs the directory, Authelia state and Portal identity database from compatible points in time.
 
 ## Publishing the handbook
 
-The Portal serves a reviewed MkDocs build of `wangup-docs` at `/docs/`. GitHub Pages publishes independently. In `wangup-ansible/portal`, follow **Material documentation** in `README.md`. Review the generated HTML, assets and search index before changing the digest in `handbook/build.py`.
+GitHub Pages builds both languages from `wangup-docs`. Infra 101 checks for a new build every five minutes. Portal serves English at `/docs/` and Traditional Chinese at `/docs/zh-TW/`. See `deploy/HANDBOOK.md` in `wangup-portal` for verification and rollback. Review the generated HTML, assets and search index before changing the digest in `handbook/build.py`.
 
 Check that a signed-out request for an article and the search index goes to `/login`. After sign-in, test search, a deep link and **← Portal**. Never publish secrets or personal records in either build.

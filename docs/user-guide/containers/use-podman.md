@@ -55,7 +55,7 @@ ssh -N -L 127.0.0.1:18888:127.0.0.1:18888 up3080
 | --- | --- |
 | Your tailnet | If Tailscale runs alongside the service, [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) can share it with permitted devices without a separate SSH tunnel. |
 | Lab network | Change the mapping to `"10.67.20.236:18888:8888"` and rerun `podman compose up -d`. Anyone who can reach that port, including other jump host users, can contact the service. Require authentication and use HTTPS for sensitive data. |
-| Public website | Contact a [maintainer](../../maintainer/team.md) with the hostname, port and intended audience. A self-service request page is planned. Publishing a host port alone does not create a public URL. |
+| Website with a lab URL | [Publish a website](publish.md){ #publish-a-website } with Team, Personal or Public access. Team and Personal apps can [identify signed-in visitors with FastAPI](publish.md#identify-a-signed-in-visitor){ #identify-a-signed-in-visitor }. |
 
 ## Diagnose a service
 

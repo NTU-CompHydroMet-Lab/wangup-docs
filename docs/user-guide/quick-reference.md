@@ -43,6 +43,7 @@ The [development example](onboard/development.md) runs service `dev` on `up3080`
 
 ## Services
 
+- [Publish a website](containers/publish.md) with a lab URL and optional Portal sign-in.
 - [Portal](https://lab.wangup.org/account) for your email, SSH keys, password and two-factor authentication. No VPN required.
 - [Home NAS](https://lab.wangup.org/services/nas/home) for projects and [Data NAS](https://lab.wangup.org/services/nas/data) for shared inputs. Both need [UniFi VPN](onboard/access.md#vpn).
 - [Services](https://lab.wangup.org/services) for lab chat, the lab website and the [Zotero sync address](storage/synology.md#zotero).

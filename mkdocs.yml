@@ -37,8 +37,80 @@ theme:
     - toc.follow
   icon:
     repo: fontawesome/brands/github
+hooks:
+  - languages.py
 plugins:
-  - search
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: en
+          name: English
+          default: true
+        - locale: zh-TW
+          name: 繁體中文
+          site_name: WangUp 運算資源使用手冊
+          site_description: 臺大水文氣象研究室運算資源使用與維運指南
+          theme:
+            palette:
+              - toggle:
+                  name: 切換為深色模式
+              - toggle:
+                  name: 切換為淺色模式
+          nav_translations:
+            Home: 首頁
+            User Guide: 使用指南
+            New Users: 新手入門
+            Account setup: 設定帳號
+            Connection guide: 連線指南
+            Environment: 運算環境
+            Development: 開發環境
+            Containers: 容器
+            Introduction: 容器簡介
+            Images: 研究室映像檔
+            Using Podman: 使用 Podman
+            Publish a website: 發布網站
+            Building Images: 建置映像檔
+            Storage: 儲存空間
+            Overview: 概覽
+            Transferring Data: 傳輸資料
+            Shared Datasets: 共用資料集
+            Synology Web UI: Synology 網頁介面
+            HPC: 高效能運算
+            Quickstart: 快速入門
+            Concepts: 基本概念
+            Architecture: 系統架構
+            Job Scheduling (Slurm): 工作排程（Slurm）
+            File Transfer: 檔案傳輸
+            Getting Access (iService): 申請使用權限（iService）
+            Systems: 運算平台
+            Maintainer: 維運手冊
+            Team: 維運團隊
+            Administration: 系統管理
+            Users: 使用者
+            Account lifecycle: 帳號申請、異動與停用
+            NAS access: NAS 權限
+            Infrastructure: 基礎設施
+            New Compute Node: 新增計算主機
+            Service backups: 服務備份
+            DNS and Service URLs: DNS 與服務網址
+            PVE and Bastion: PVE 與跳板機
+            Services: 服務
+            Identity and Portal: 身分驗證與 Portal
+            Traefik and STAC: Traefik 與 STAC
+            Harbor Registry: Harbor 映像檔倉庫
+            NAS and NFS: NAS 與 NFS
+            Sensors and RainGauge: 感測器與 RainGauge
+            Monitoring: 監控
+            Cloud: 雲端服務
+            Reference: 參考資料
+            Quick reference: 常用資訊速查
+            Hardware: 硬體規格
+            Tools: 常用工具
+            Glossary: 名詞對照
+            External resources: 其他資源
+  - search:
+      jieba_dict_user: search-zh-TW.txt
+      separator: '[\s\u200b\u3000、。，．？！；\-]+'
   - tags
   - glightbox
   - privacy:
@@ -98,6 +170,9 @@ exclude_docs: |
   maintainer/services/discord/discord.md
   maintainer/services/emqx/emqx.md
   maintainer/services/postgres/pg.md
+  snippets/visitor.md
+  snippets/players.md
+  snippets/compose-dev.zh-TW.md
   snippets/compose-dev.md
   user-guide/containers/con-vs-vm.png
   user-guide/containers/harbor-login.png
@@ -134,6 +209,7 @@ nav:
           - Introduction: user-guide/containers/intro.md
           - Images: user-guide/containers/lab-images.md
           - Using Podman: user-guide/containers/use-podman.md
+          - Publish a website: user-guide/containers/publish.md
           - Harbor: user-guide/services/harbor.md
           - Building Images: user-guide/containers/building.md
       - Storage:
