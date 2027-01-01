@@ -3107,6 +3107,8 @@
 <h2 id="sign-in">首次登入<a class="headerlink" href="#sign-in" title="Permanent link">¶</a></h2>
 <p>管理員確認帳號建立後，在 <a href="https://auth.lab.wangup.org/reset-password/step1" target="_blank" rel="noopener">Reset password</a> 輸入帳號名稱。開啟信中的連結，設定第一次登入用的密碼。</p>
 <p>開啟 <a href="https://lab.wangup.org/" target="_blank" rel="noopener">WangUp Portal</a>，依畫面提示設定雙因素驗證。<strong>不需要連 VPN。</strong></p>
+<p>使用個人裝置時，可在密碼或驗證碼頁勾選「信任這個瀏覽器 30 天」。登出或清除 Cookie 後需要重新驗證。</p>
+<p>加入 <a href="../../../maintainer/admin/new-account/new-account/#github-membership">GitHub 組織</a>時，請提供 GitHub 使用者名稱，並用受邀帳號接受邀請。</p>
 <h2 id="manage-your-account">管理帳號<a class="headerlink" href="#manage-your-account" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -3150,7 +3152,7 @@
 </span></code></pre></div>
 <p>私鑰請妥善保存在自己的裝置上。<a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent" target="_blank" rel="noopener">GitHub 的 SSH 金鑰教學</a></p>
 <h2 id="upload-your-ssh-key">上傳 SSH 公鑰<a class="headerlink" href="#upload-your-ssh-key" title="Permanent link">¶</a></h2>
-<p>開啟 <a href="https://lab.wangup.org/account#keys" target="_blank" rel="noopener">Account → SSH keys</a>，按 <strong>Add SSH key</strong>，填寫裝置名稱，貼上 <code>~/.ssh/WangupServer.pub</code> 的內容。</p>
+<p>開啟 <a href="https://lab.wangup.org/account#keys" target="_blank" rel="noopener">Account → SSH keys</a>，按 <strong>Add SSH key</strong>，貼上 <code>~/.ssh/WangupServer.pub</code> 的完整一行。<strong>Key name</strong> 會取代公鑰末尾的註解。</p>
 <details class="example">
 <summary>待補截圖 · Portal SSH 公鑰</summary>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Portal 的 SSH 公鑰清單（示意圖）" src="../../../../illustrations/screenshot-placeholder.svg"></a></p>

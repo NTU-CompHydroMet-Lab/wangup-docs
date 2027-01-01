@@ -3166,7 +3166,7 @@
 </tr>
 </tbody>
 </table>
-<p>跳板機透過 SSSD 取得成員的 SSH 公鑰。</p>
+<p>跳板機要求帳號屬於 <code>team</code> 且 SSSD 查得到公鑰。<code>guests</code> 和 <code>graduate</code> 一律拒絕，即使同時屬於 <code>team</code> 也一樣。</p>
 <p>成員的 TCP 轉送目的地只允許上表四個 IP。Beast、VM 對外防火牆和成員 sshd 的 <a href="https://man.openbsd.org/sshd_config#PermitOpen" target="_blank" rel="noopener">PermitOpen</a> 設定要一致。各目的地填 IP 加 <code>:*</code>。保留 <code>MaxSessions 0</code> 和 <code>AllowTcpForwarding local</code>。公網入口維持 TCP 2222。</p>
 <p>通過驗證的成員都能嘗試連到這四個位址的各個服務。用 <code>ss -lnt</code> 檢查計算主機開放的連接埠。私人工具只監聽本機，管理服務及 exporter 另以主機防火牆與服務驗證保護。測試成員能否登入主機的 22 埠及已知的容器 SSH 埠。確認仍無法在跳板機開互動式 Shell，也無法轉送至 NAS 或 PVE。</p>
 <p>跳板機另需透過 LDAPS 連到 Infra。管理用 SSH 獨立使用 22 埠。請在每台計算主機確認回到跳板機的路由。</p>

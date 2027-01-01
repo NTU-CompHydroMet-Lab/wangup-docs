@@ -3011,16 +3011,10 @@
 <td><code>influx-daily</code></td>
 <td><code>/volume2/sensors</code></td>
 </tr>
-<tr>
-<td>Services 103</td>
-<td><code>wangresearch-backup.timer</code></td>
-<td>Daily 04:00</td>
-<td><code>research-daily</code></td>
-<td><code>/volume2/services</code></td>
-</tr>
 </tbody>
 </table>
-<p>Times are the configured schedules, including the weekly Data job despite its tag name. Check the next actual run on the guest. Services creates an encrypted local snapshot. Verify the NAS copy independently. Keep one scheduler per workload.</p>
+<p><strong>PVE backs up VMs 101, 102, 103 and 110</strong> every Friday at 22:00 Taipei time. The <code>wangup-weekly</code> job retains the latest two images per VM on <code>pve-backup</code>. Check job status, timestamps and included disks in PVE. External NAS mounts need separate coverage.</p>
+<p><strong>Services 103 receives VM backups only.</strong> Service owners arrange any additional recovery points or database exports. After restoring an older image, verify that <code>wangresearch-backup.timer</code> is disabled. The Restic procedure below applies to 101 and 102.</p>
 <h2 id="verify-a-backup">Verify a backup<a class="headerlink" href="#verify-a-backup" title="Permanent link">¶</a></h2>
 <ol>
 <li>On the responsible VM, inspect <code>systemctl list-timers --all</code> and the service corresponding to the timer. Check <code>journalctl -u UNIT.service</code>, replacing <code>UNIT</code> with the timer basename.</li>

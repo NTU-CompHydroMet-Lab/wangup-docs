@@ -3119,11 +3119,12 @@
 <span class="normal"><a href="#__codelineno-6-30">30</a></span>
 <span class="normal"><a href="#__codelineno-6-31">31</a></span>
 <span class="normal"><a href="#__codelineno-6-32">32</a></span>
-<span class="normal"><a href="#__codelineno-6-33">33</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="nt">x-podman</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-6-33">33</a></span>
+<span class="normal"><a href="#__codelineno-6-34">34</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="nt">x-podman</span><span class="p">:</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2"></a><span class="w">  </span><span class="nt">in_pod</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3"></a><span class="nt">services</span><span class="p">:</span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4"></a><span class="w">  </span><span class="nt">dev</span><span class="p">:</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">registry.lab.wangup.org/kilin/devel:0.20-cuda13.5.0</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">registry.lab.wangup.org/kilin/devel:0.21-cuda13.5.0</span>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6"></a><span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example-container</span><span class="w"> </span><span class="c1"># (1)!</span>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7"></a><span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">up3080-example-container</span><span class="w"> </span><span class="c1"># (2)!</span>
 </span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8"></a><span class="w">    </span><span class="nt">init</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w"> </span><span class="c1"># (3)!</span>
@@ -3146,22 +3147,24 @@
 </span><span id="__span-6-25"><a id="__codelineno-6-25" name="__codelineno-6-25"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/home/NAS/house:/home/NAS/house</span>
 </span><span id="__span-6-26"><a id="__codelineno-6-26" name="__codelineno-6-26"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${HOME}/.cache/uv:/opt/uv-cache</span><span class="w">         </span><span class="c1"># (7)!</span>
 </span><span id="__span-6-27"><a id="__codelineno-6-27" name="__codelineno-6-27"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${HOME}/.ssh/container-keys:/etc/ssh/host_keys</span>
-</span><span id="__span-6-28"><a id="__codelineno-6-28" name="__codelineno-6-28"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/lib/sss/pipes:/var/lib/sss/pipes</span>
-</span><span id="__span-6-29"><a id="__codelineno-6-29" name="__codelineno-6-29"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/lib/sss/mc:/var/lib/sss/mc:ro</span>
-</span><span id="__span-6-30"><a id="__codelineno-6-30" name="__codelineno-6-30"></a>
-</span><span id="__span-6-31"><a id="__codelineno-6-31" name="__codelineno-6-31"></a><span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"sleep"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"infinity"</span><span class="p p-Indicator">]</span>
-</span><span id="__span-6-32"><a id="__codelineno-6-32" name="__codelineno-6-32"></a><span class="w">    </span><span class="nt">devices</span><span class="p">:</span>
-</span><span id="__span-6-33"><a id="__codelineno-6-33" name="__codelineno-6-33"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nvidia.com/gpu=all</span>
+</span><span id="__span-6-28"><a id="__codelineno-6-28" name="__codelineno-6-28"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/hostname:/run/host-hostname:ro</span>
+</span><span id="__span-6-29"><a id="__codelineno-6-29" name="__codelineno-6-29"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/lib/sss/pipes:/var/lib/sss/pipes</span>
+</span><span id="__span-6-30"><a id="__codelineno-6-30" name="__codelineno-6-30"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/lib/sss/mc:/var/lib/sss/mc:ro</span>
+</span><span id="__span-6-31"><a id="__codelineno-6-31" name="__codelineno-6-31"></a>
+</span><span id="__span-6-32"><a id="__codelineno-6-32" name="__codelineno-6-32"></a><span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"sleep"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"infinity"</span><span class="p p-Indicator">]</span>
+</span><span id="__span-6-33"><a id="__codelineno-6-33" name="__codelineno-6-33"></a><span class="w">    </span><span class="nt">devices</span><span class="p">:</span>
+</span><span id="__span-6-34"><a id="__codelineno-6-34" name="__codelineno-6-34"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nvidia.com/gpu=all</span>
 </span></code></pre></div></td></tr></tbody></table></div>
 <ol>
 <li>在這台主機上選一個不重複的名稱，例如 <code>yourname-dev</code>。</li>
-<li>容器主機名稱會顯示在命令提示字元中。</li>
+<li>容器主機名稱可自訂。SSH 透過唯讀掛載的 <code>/run/host-hostname</code> 辨識計算主機。</li>
 <li>init 程序負責處理訊號與回收已結束的子程序。</li>
 <li><code>keep-id</code> 保留你的 UID 和 GID，讓共用檔案的擁有者一致。</li>
 <li><code>keep-groups</code> 保留附加群組，供存取裝置和共用檔案。</li>
 <li><code>12345</code> 是主機連接埠。映像檔的啟動程序會先在容器內的 <code>22</code> 埠啟動 SSH，再執行 <code>sleep infinity</code>。</li>
 <li>uv 快取放在主機上，重建容器後仍可使用。</li>
 </ol>
+<p>請用啟動容器的研究室帳號登入，且須具備該計算主機的 SSH 權限。從 0.20 升級時，先備份掛載目錄以外的檔案，再加上主機名稱掛載並重建容器。若無法辨識主機，工作仍會執行，SSH 則不會啟用。</p>
 <p>家目錄採<a href="https://github.com/NTU-CompHydroMet-Lab/containerfiles/blob/main/example/home-mount.md" target="_blank" rel="noopener">非遞迴掛載</a>，會略過裡面的其他掛載點。另行掛載 NAS 可讓專案的符號連結繼續生效。SSSD 負責查詢帳號與 SSH 公鑰，<code>container-keys</code> 則保留容器的 SSH 主機金鑰。</p>
 <p>映像檔能讀取你的家目錄與傳入的 API 金鑰，請選用可信任的映像檔。用不到的金鑰請留空。</p>
 <p>其他成員也能透過跳板機連到這個 SSH 埠。私人服務請<a href="../../containers/use-podman/#interacting-with-a-container">限制在本機</a>，共用服務可<a href="../../containers/publish/">透過 Portal 發布</a>。</p>

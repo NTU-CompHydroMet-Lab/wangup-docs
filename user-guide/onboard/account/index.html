@@ -3107,6 +3107,8 @@
 <h2 id="sign-in">Sign in<a class="headerlink" href="#sign-in" title="Permanent link">¶</a></h2>
 <p>Once the administrator confirms your account, enter your username on <a href="https://auth.lab.wangup.org/reset-password/step1" target="_blank" rel="noopener">Reset password</a>. Follow the email link to choose your first password.</p>
 <p>Open the <a href="https://lab.wangup.org/" target="_blank" rel="noopener">WangUp Portal</a> and follow the prompts to set up two-factor authentication. <strong>No VPN is required.</strong></p>
+<p>On a personal device, select <strong>Trust this browser for 30 days</strong> on the password or verification code screen. Signing out or clearing cookies ends that trust.</p>
+<p>To join the <a href="../../../maintainer/admin/new-account/new-account/#github-membership">GitHub organization</a>, share your GitHub username and accept the invitation with that account.</p>
 <h2 id="manage-your-account">Manage your account<a class="headerlink" href="#manage-your-account" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -3150,7 +3152,7 @@
 </span></code></pre></div>
 <p>Keep the private key on your device. <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent" target="_blank" rel="noopener">GitHub’s guide to SSH keys</a></p>
 <h2 id="upload-your-ssh-key">Upload your SSH key<a class="headerlink" href="#upload-your-ssh-key" title="Permanent link">¶</a></h2>
-<p>Open <a href="https://lab.wangup.org/account#keys" target="_blank" rel="noopener">Account → SSH keys</a> → <strong>Add SSH key</strong>. Name your device and paste the contents of the <code>.pub</code> file (here, <code>~/.ssh/WangupServer.pub</code>).</p>
+<p>Open <a href="https://lab.wangup.org/account#keys" target="_blank" rel="noopener">Account → SSH keys</a> → <strong>Add SSH key</strong>. Paste the full line from <code>~/.ssh/WangupServer.pub</code>. <strong>Key name</strong> replaces any comment at the end of the line.</p>
 <details class="example">
 <summary>Screenshot placeholder · Portal SSH keys</summary>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Portal SSH keys (placeholder)" src="../../../illustrations/screenshot-placeholder.svg"></a></p>

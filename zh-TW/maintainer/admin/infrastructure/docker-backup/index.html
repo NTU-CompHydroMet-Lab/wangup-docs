@@ -3011,16 +3011,10 @@
 <td><code>influx-daily</code></td>
 <td><code>/volume2/sensors</code></td>
 </tr>
-<tr>
-<td>Services 103</td>
-<td><code>wangresearch-backup.timer</code></td>
-<td>每天 04:00</td>
-<td><code>research-daily</code></td>
-<td><code>/volume2/services</code></td>
-</tr>
 </tbody>
 </table>
-<p>Data 的標籤雖有 daily，實際排程為每週一次。請在各 VM 確認下次執行時間。Services 會建立加密的本機快照，需另外核對 NAS 上的副本。每項工作只保留一套排程。</p>
+<p><strong>PVE 整機備份</strong>涵蓋 101、102、103、110。每週五 22:00 執行 <code>wangup-weekly</code>，寫入 <code>pve-backup</code>，每台保留最近兩份。到 PVE 核對工作結果、映像時間及包含的磁碟。VM 外掛的 NAS 資料須另行備份。</p>
+<p><strong>Services 103 只做整機備份。</strong> 如需更密集的復原點或資料庫匯出，由各服務負責人安排。還原舊映像後，先確認 <code>wangresearch-backup.timer</code> 已停用。以下 Restic 步驟適用於 101、102。</p>
 <h2 id="verify-a-backup">核對備份<a class="headerlink" href="#verify-a-backup" title="Permanent link">¶</a></h2>
 <ol>
 <li>在負責的 VM 上查看 <code>systemctl list-timers --all</code> 及計時器對應的服務。查閱 <code>journalctl -u UNIT.service</code> 時，將 <code>UNIT</code> 換成計時器去掉副檔名後的名稱。</li>

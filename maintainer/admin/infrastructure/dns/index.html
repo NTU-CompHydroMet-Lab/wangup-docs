@@ -3166,7 +3166,8 @@
 </tr>
 </tbody>
 </table>
-<p>Bastion accepts member public keys via SSSD. For member forwarding, allow TCP to exactly these four IPs. Match the same destinations in Beast, the guest outbound firewall and the member sshd <a href="https://man.openbsd.org/sshd_config#PermitOpen" target="_blank" rel="noopener">PermitOpen</a> setting. Use a literal IP and <code>:*</code> for each destination. Keep <code>MaxSessions 0</code> and <code>AllowTcpForwarding local</code>. The public entry remains TCP 2222.</p>
+<p>Bastion requires <code>team</code> membership and a public key from SSSD. It denies <code>guests</code> and <code>graduate</code> even when the account also belongs to <code>team</code>.</p>
+<p>For member forwarding, allow TCP to exactly these four IPs. Match the same destinations in Beast, the guest outbound firewall and the member sshd <a href="https://man.openbsd.org/sshd_config#PermitOpen" target="_blank" rel="noopener">PermitOpen</a> setting. Use a literal IP and <code>:*</code> for each destination. Keep <code>MaxSessions 0</code> and <code>AllowTcpForwarding local</code>. The public entry remains TCP 2222.</p>
 <p>Every authenticated member can attempt to reach any listener on those addresses. Check exposed ports with <code>ss -lnt</code> on the compute hosts. Bind private tools to loopback. Protect management services and exporters with host firewall rules and service authentication. Test a member login to port 22 and a known published container SSH port. Confirm that an interactive bastion shell and forwarding to NAS and PVE remain blocked.</p>
 <p>Bastion also needs LDAPS to Infra. Its management SSH service on 22 is separate. Confirm the return route to the bastion on each compute host.</p>
 <h2 id="data-services">Data services<a class="headerlink" href="#data-services" title="Permanent link">¶</a></h2>

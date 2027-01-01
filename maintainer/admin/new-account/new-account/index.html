@@ -2046,6 +2046,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#github-membership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub organization
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2945,6 +2956,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#github-membership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub organization
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3089,9 +3111,9 @@
 <h2 id="adding-new-users">Adding new users<a class="headerlink" href="#adding-new-users" title="Permanent link">¶</a></h2>
 <ol>
 <li>In LDAP Account Manager, create a POSIX account under <code>ou=people,dc=wangup</code>. Check that the username and numeric UID are unused, including on the NAS. Set the primary GID, home directory and interactive login shell to match a regular lab account. Enter one verified <code>mail</code> address.</li>
-<li>In <strong>Unix → Edit groups</strong>, explicitly add the username to <code>team</code> (<code>memberUid</code>). The Portal can recognize a primary group, but the Authelia password ACL checks explicit membership. Grant project groups separately.</li>
+<li>In <strong>Unix → Edit groups</strong>, explicitly add the username to <code>team</code> (<code>memberUid</code>). The Portal can recognize a primary group, but the Authelia password ACL checks explicit membership. Add the member to each assigned host group (<code>ssh-up3080</code>, <code>ssh-up3090</code>, <code>ssh-up4090</code>, or <code>ssh-ripper</code>). Grant project groups separately.</li>
 <li>In <strong>SSH public key</strong>, add the <code>ldapPublicKey</code> extension. Leave the key empty for the member to fill in. Check the object class after saving the account with the <a href="#first-password">initial password</a>.</li>
-<li>Check <a href="#podman-ids">Podman IDs</a>, <a href="../storage/">NAS permissions</a> and <a href="#member-vpn">VPN enrollment</a>. Check any project-specific Harbor or data access with the project owner.</li>
+<li>Check <a href="#podman-ids">Podman IDs</a>, <a href="../storage/">NAS permissions</a>, <a href="#member-vpn">VPN enrollment</a> and <a href="#github-membership">GitHub membership</a>. Check any project-specific Harbor or data access with the project owner.</li>
 <li>Give the member their username and the two public links below. A mentor can share these before the member can read Portal Docs.</li>
 </ol>
 <h3 id="first-password">First password<a class="headerlink" href="#first-password" title="Permanent link">¶</a></h3>
@@ -3136,6 +3158,13 @@
 <h3 id="member-vpn">UniFi Fabric<a class="headerlink" href="#member-vpn" title="Permanent link">¶</a></h3>
 <p>In the <code>wangup</code> workspace, assign the member’s verified university email to <strong>Dream Machine Beast</strong> and grant <strong>One-Click VPN</strong> using the member policy. Check the site assignment separately from the LDAP account.</p>
 <p>Have the member enter <code>wangup</code> in UniFi Endpoint, sign in with their university email and lab password, confirm that One-Click VPN appears and open both <a href="../../../../user-guide/storage/synology/">DSM links</a> from the VPN. If the link returns to the VPN prompt, check <a href="../../infrastructure/dns/#entry-points">DNS and routing</a>. If DSM opens but a folder is missing, check the <a href="../storage/">NAS account</a>.</p>
+<h3 id="github-membership">GitHub organization<a class="headerlink" href="#github-membership" title="Permanent link">¶</a></h3>
+<ol>
+<li>Ask for the member's GitHub username and confirm the profile. Their lab and GitHub usernames may differ.</li>
+<li>An organization owner opens <a href="https://github.com/orgs/NTU-CompHydroMet-Lab/people" target="_blank" rel="noopener">NTU-CompHydroMet-Lab → People</a>, selects <strong>Invite member</strong>, enters the GitHub username and chooses <strong>Member</strong>. Add the appropriate project team if needed.</li>
+<li>Ask the member to accept the invitation using that account. If it expires, confirm the username and <a href="https://docs.github.com/en/organizations/managing-membership-in-your-organization/inviting-users-to-join-your-organization" target="_blank" rel="noopener">send a new invitation</a>.</li>
+</ol>
+<p>Linking a GitHub account in Portal does not grant organization membership.</p>
 <h2 id="portal-identity">Portal identity<a class="headerlink" href="#portal-identity" title="Permanent link">¶</a></h2>
 <p>The first successful sign-in binds the verified OIDC issuer and subject to the LDAP <code>entryUUID</code> automatically. No manual Portal registration is required. <a href="../../../services/ldap/ldap-server/#portal-access">Troubleshoot login and editing</a>.</p>
 <p>Before closing the request, ask the member to confirm each result with their own account.</p>
@@ -3152,6 +3181,14 @@
 <td>The member sets their password, enrolls a device and sees their username and groups. Email and SSH key controls are available.</td>
 </tr>
 <tr>
+<td><a href="#github-membership">GitHub</a></td>
+<td>Confirm membership in People. If project access was assigned, have the member open the intended private repository.</td>
+</tr>
+<tr>
+<td><a href="#member-vpn">VPN and DSM</a></td>
+<td>Connect to One-Click VPN, sign in to both DSM sites and open <strong>File Station → home</strong> on the Home NAS.</td>
+</tr>
+<tr>
 <td><a href="../../../../user-guide/onboard/access/#ssh">SSH</a></td>
 <td>The member uploads a public key, then starts a fresh connection through <a href="../../../hardwares/network/network/#bastion">Bastion</a> to an assigned host.</td>
 </tr>
@@ -3166,8 +3203,12 @@
 </tbody>
 </table>
 <h2 id="recovery-and-departure">Recovery and departure<a class="headerlink" href="#recovery-and-departure" title="Permanent link">¶</a></h2>
-<p>Verify identity independently before replacing an inaccessible mailbox or resetting a lost factor. For a lost private key, revoke the affected public key promptly and check account activity. Keep the member's other working keys.</p>
-<p>On departure, disable directory and Portal access, revoke sessions, remove UniFi site and VPN grants, and review project memberships and service tokens. Check host-local keys, running jobs, containers and scheduled tasks. Transfer ownership of retained files before reassigning IDs or removing any data. Test a fresh sign-in after caches refresh.</p>
+<p>Verify identity independently before replacing an inaccessible mailbox or resetting a lost factor. If a private key is lost, revoke its public key on every account using it and review account activity. Removing a key in the Portal only affects the signed-in account.</p>
+<p>For new SSH connections, <code>guests</code> and <code>graduate</code> override <code>team</code> on <a href="../../infrastructure/dns/">Bastion</a> and each host’s <code>ssh-&lt;host&gt;</code> group on the compute hosts. Host policy also affects scheduled tasks using PAM. Review existing sessions and tunnels separately.</p>
+<p>In the lab images <code>library/devel</code> 0.12 and <code>kilin/devel</code> 0.21, container SSH checks the owner and <code>ssh-&lt;host&gt;</code> group on each new connection. <code>guests</code> and <code>graduate</code> take precedence. OpenSSH gets group membership through NSS and can retrieve keys through SSSD. Check <code>/run/host-hostname</code> and <code>sshd -T</code> in the container if access differs from the host.</p>
+<p>Group changes take effect after cache refresh. Review existing sessions and published ports on every compute host. Older and user-managed containers may have different SSH rules.</p>
+<p>To archive an account, add it to <code>graduate</code> and remove it from <code>team</code>, all <code>ssh-&lt;host&gt;</code> groups and <code>publishers</code>. Check the primary group for residual grants. Preserve the UID, personal group and files. Verify identity and email before restoring approved access.</p>
+<p>On departure, remove the host groups, disable directory and Portal access, revoke sessions, remove UniFi site and VPN grants, and review GitHub organization and team memberships, individual NAS permissions and service tokens. Check host-local keys, running jobs, containers and scheduled tasks. Transfer ownership of retained files before reassigning IDs or removing any data. Test a fresh sign-in after caches refresh.</p>
 <details class="example">
 <summary>Screenshot placeholder · LDAP Account Manager</summary>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="LDAP Account Manager (placeholder)" src="../../../../illustrations/screenshot-placeholder.svg"></a></p>

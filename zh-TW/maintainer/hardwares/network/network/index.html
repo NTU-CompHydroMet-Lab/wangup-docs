@@ -2222,6 +2222,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="PVE 網路設定">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compute-vm-rehearsal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        計算主機 VM 演練
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2859,6 +2876,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="PVE 網路設定">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compute-vm-rehearsal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        計算主機 VM 演練
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3018,6 +3052,9 @@
 </tbody>
 </table>
 <p>VM 110 的 VLAN 標籤由 PVE 處理，虛擬機內的網卡不加標籤。若 110 拿到 VLAN 30 的位址，請檢查 <strong>Hardware → Network Device → VLAN Tag</strong> 與 Beast 的連接埠設定。DHCP 只會在收到請求的網段內分配保留位址。</p>
+<h3 id="compute-vm-rehearsal">計算主機 VM 演練<a class="headerlink" href="#compute-vm-rehearsal" title="Permanent link">¶</a></h3>
+<p>Compute 使用 VLAN 20。新增測試 VM 前，先檢查 Beast 連往 PVE 的連接埠與沿途的 Trunk。保留原生 VLAN 30 和帶標籤的 VLAN 40。若已允許 VLAN 20 通過就維持原設定，否則經核准後只加 VLAN 20。修改前記下原設定並確認能從主控台登入。</p>
+<p>替測試 VM 設定獨立的 MAC 位址與 DHCP 保留位址。虛擬網卡接到 <code>vmbr0</code> 並設標籤 20，VM 內不加標籤。PVE 目前以傳統 Linux bridge 方式處理 VM 110 的標籤，演練期間請維持原橋接模式。若 VM 取得管理網段的位址，或未取得位址，先停止演練。啟動應用程式前先確認 Compute 閘道、DNS、PVE 管理介面及跳板機。LDAP、儲存空間、SSH 轉送及網站發布都要另外授權。</p>
 <p>在 PVE 執行 <code>qm config 110</code>，應會在 <code>net0</code> 看到 <code>bridge=vmbr0,tag=40</code>。在 110 執行 <code>ip route get 10.67.30.62</code>，應經由 <code>10.67.40.1</code> 送出，來源位址為 <code>10.67.40.110</code>。</p>
 <details class="example">
 <summary>截圖待補 · PVE 網卡與 Beast 連接埠</summary>

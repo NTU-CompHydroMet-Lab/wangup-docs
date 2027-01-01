@@ -2222,6 +2222,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="PVE networking">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compute-vm-rehearsal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compute VM rehearsal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2859,6 +2876,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="PVE networking">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compute-vm-rehearsal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compute VM rehearsal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3018,6 +3052,9 @@
 </tbody>
 </table>
 <p>PVE handles tagging for VM 110. Leave the guest NIC untagged. If 110 receives a VLAN 30 lease, check its <strong>Hardware → Network Device → VLAN Tag</strong> and the Beast port profile. A DHCP reservation selects an address within the network that received the request.</p>
+<h3 id="compute-vm-rehearsal">Compute VM rehearsal<a class="headerlink" href="#compute-vm-rehearsal" title="Permanent link">¶</a></h3>
+<p>Compute uses VLAN 20. Before adding a test VM, check the actual Beast port facing PVE and any intermediate trunks. Keep native VLAN 30 and tagged VLAN 40. If the effective tagged list already allows 20, leave it unchanged. Otherwise add only 20 after approval. Record the original profile and arrange console access before editing.</p>
+<p>Use a dedicated MAC and DHCP reservation, <code>vmbr0</code> with tag 20 on the virtual NIC and no tag inside the guest. The current host uses traditional Linux bridge tagging for VM 110. Avoid changing the host bridge mode as part of this test. Stop if the guest receives a management lease or has no lease. Verify the Compute gateway, DNS, PVE management and Bastion before enabling any application. VLAN membership alone does not grant access to LDAP, storage, SSH forwarding or service publication.</p>
 <p>On PVE, <code>qm config 110</code> should show <code>bridge=vmbr0,tag=40</code> on <code>net0</code>. On 110, <code>ip route get 10.67.30.62</code> should use <code>10.67.40.1</code> with source <code>10.67.40.110</code>.</p>
 <details class="example">
 <summary>Screenshot placeholder · PVE NIC and Beast port</summary>
