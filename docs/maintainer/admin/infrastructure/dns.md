@@ -36,7 +36,9 @@ After recreating the VPN server, compare its actual client subnet with guest man
 | `up4090` | `10.67.20.91` |
 | `ripper` | `10.67.20.100` |
 
-Bastion accepts member public keys via SSSD. For member forwarding, allow TCP to exactly these four IPs. Match the same destinations in Beast, the guest outbound firewall and the member sshd [PermitOpen](https://man.openbsd.org/sshd_config#PermitOpen) setting. Use a literal IP and `:*` for each destination. Keep `MaxSessions 0` and `AllowTcpForwarding local`. The public entry remains TCP 2222.
+Bastion requires `team` membership and a public key from SSSD. It denies `guests` and `graduate` even when the account also belongs to `team`.
+
+For member forwarding, allow TCP to exactly these four IPs. Match the same destinations in Beast, the guest outbound firewall and the member sshd [PermitOpen](https://man.openbsd.org/sshd_config#PermitOpen) setting. Use a literal IP and `:*` for each destination. Keep `MaxSessions 0` and `AllowTcpForwarding local`. The public entry remains TCP 2222.
 
 Every authenticated member can attempt to reach any listener on those addresses. Check exposed ports with `ss -lnt` on the compute hosts. Bind private tools to loopback. Protect management services and exporters with host firewall rules and service authentication. Test a member login to port 22 and a known published container SSH port. Confirm that an interactive bastion shell and forwarding to NAS and PVE remain blocked.
 

@@ -12,6 +12,13 @@ Beast 連往 PVE `nic0` 的交換器連接埠使用 **原生 VLAN 30** 與 **帶
 
 VM 110 的 VLAN 標籤由 PVE 處理，虛擬機內的網卡不加標籤。若 110 拿到 VLAN 30 的位址，請檢查 **Hardware → Network Device → VLAN Tag** 與 Beast 的連接埠設定。DHCP 只會在收到請求的網段內分配保留位址。
 
+### 計算主機 VM 演練 { #compute-vm-rehearsal }
+
+Compute 使用 VLAN 20。新增測試 VM 前，先檢查 Beast 連往 PVE 的連接埠與沿途的 Trunk。保留原生 VLAN 30 和帶標籤的 VLAN 40。若已允許 VLAN 20 通過就維持原設定，否則經核准後只加 VLAN 20。修改前記下原設定並確認能從主控台登入。
+
+替測試 VM 設定獨立的 MAC 位址與 DHCP 保留位址。虛擬網卡接到 `vmbr0` 並設標籤 20，VM 內不加標籤。PVE 目前以傳統 Linux bridge 方式處理 VM 110 的標籤，演練期間請維持原橋接模式。若 VM 取得管理網段的位址，或未取得位址，先停止演練。啟動應用程式前先確認 Compute 閘道、DNS、PVE 管理介面及跳板機。LDAP、儲存空間、SSH 轉送及網站發布都要另外授權。
+
+
 在 PVE 執行 `qm config 110`，應會在 `net0` 看到 `bridge=vmbr0,tag=40`。在 110 執行 `ip route get 10.67.30.62`，應經由 `10.67.40.1` 送出，來源位址為 `10.67.40.110`。
 
 ??? example "截圖待補 · PVE 網卡與 Beast 連接埠"

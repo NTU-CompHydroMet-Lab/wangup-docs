@@ -12,6 +12,13 @@ The Beast switch port facing PVE `nic0` carries **native VLAN 30** and **tagged 
 
 PVE handles tagging for VM 110. Leave the guest NIC untagged. If 110 receives a VLAN 30 lease, check its **Hardware → Network Device → VLAN Tag** and the Beast port profile. A DHCP reservation selects an address within the network that received the request.
 
+### Compute VM rehearsal
+
+Compute uses VLAN 20. Before adding a test VM, check the actual Beast port facing PVE and any intermediate trunks. Keep native VLAN 30 and tagged VLAN 40. If the effective tagged list already allows 20, leave it unchanged. Otherwise add only 20 after approval. Record the original profile and arrange console access before editing.
+
+Use a dedicated MAC and DHCP reservation, `vmbr0` with tag 20 on the virtual NIC and no tag inside the guest. The current host uses traditional Linux bridge tagging for VM 110. Avoid changing the host bridge mode as part of this test. Stop if the guest receives a management lease or has no lease. Verify the Compute gateway, DNS, PVE management and Bastion before enabling any application. VLAN membership alone does not grant access to LDAP, storage, SSH forwarding or service publication.
+
+
 On PVE, `qm config 110` should show `bridge=vmbr0,tag=40` on `net0`. On 110, `ip route get 10.67.30.62` should use `10.67.40.1` with source `10.67.40.110`.
 
 ??? example "Screenshot placeholder · PVE NIC and Beast port"

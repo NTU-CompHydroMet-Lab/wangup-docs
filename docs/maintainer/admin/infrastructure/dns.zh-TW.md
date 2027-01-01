@@ -36,7 +36,7 @@ UniFi One-Click VPN 使用 `192.168.9.0/24`。研究室三個子網路（`10.67.
 | `up4090` | `10.67.20.91` |
 | `ripper` | `10.67.20.100` |
 
-跳板機透過 SSSD 取得成員的 SSH 公鑰。
+跳板機要求帳號屬於 `team` 且 SSSD 查得到公鑰。`guests` 和 `graduate` 一律拒絕，即使同時屬於 `team` 也一樣。
 
 成員的 TCP 轉送目的地只允許上表四個 IP。Beast、VM 對外防火牆和成員 sshd 的 [PermitOpen](https://man.openbsd.org/sshd_config#PermitOpen) 設定要一致。各目的地填 IP 加 `:*`。保留 `MaxSessions 0` 和 `AllowTcpForwarding local`。公網入口維持 TCP 2222。
 
