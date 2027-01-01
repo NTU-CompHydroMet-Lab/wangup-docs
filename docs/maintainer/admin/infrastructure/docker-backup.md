@@ -6,9 +6,10 @@ Use the [NAS export map](../../services/nas/nas-webui.md#nfs-exports) and the sc
 | --- | --- | --- | --- | --- |
 | Infra 101 | `wangup-backup.timer` | Daily 03:00 | `core-daily` | `/volume2/wangsystem` |
 | Data 102 | `wangup-backup.timer` | Sunday 05:00 | `influx-daily` | `/volume2/sensors` |
-| Services 103 | `wangresearch-backup.timer` | Daily 04:00 | `research-daily` | `/volume2/services` |
 
-Times are the configured schedules, including the weekly Data job despite its tag name. Check the next actual run on the guest. Services creates an encrypted local snapshot. Verify the NAS copy independently. Keep one scheduler per workload.
+**PVE backs up VMs 101, 102, 103 and 110** every Friday at 22:00 Taipei time. The `wangup-weekly` job retains the latest two images per VM on `pve-backup`. Check job status, timestamps and included disks in PVE. External NAS mounts need separate coverage.
+
+**Services 103 receives VM backups only.** Service owners arrange any additional recovery points or database exports. After restoring an older image, verify that `wangresearch-backup.timer` is disabled. The Restic procedure below applies to 101 and 102.
 
 ## Verify a backup
 

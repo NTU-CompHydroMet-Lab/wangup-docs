@@ -15,7 +15,8 @@
 | DS1823xs+ | `/volume1/Custom` | 限研究專案使用。除了用戶端網段，也要檢查專案的 DSM 存取控制清單（ACL）。 |
 | DS1823xs+ | `/volume2/wangsystem` | Infra 101 · `10.67.30.62` · 備份 |
 | DS1823xs+ | `/volume2/sensors` | Data 102 · `10.67.30.102` · 備份 |
-| DS1823xs+ | `/volume2/services` | Services 103 · `10.67.30.103` · 備份副本 |
+| DS1823xs+ | `/volume2/services` | Services 103 · `10.67.30.103` · 保留的舊 Restic 快照 |
+| DS1823xs+ | `/volume2/pve-backup` | PVE · 四台 VM 整機備份 |
 | DS923+ | `/volume1/Data` | 計算主機及經核准的基礎設施用戶端，以唯讀方式掛載至 `/home/NAS/data` |
 | DS923+ | `/volume1/homes` | 已停用，維持不匯出。資料復原需求個別處理。 |
 

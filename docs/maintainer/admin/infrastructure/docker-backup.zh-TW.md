@@ -6,9 +6,10 @@
 | --- | --- | --- | --- | --- |
 | Infra 101 | `wangup-backup.timer` | 每天 03:00 | `core-daily` | `/volume2/wangsystem` |
 | Data 102 | `wangup-backup.timer` | 每週日 05:00 | `influx-daily` | `/volume2/sensors` |
-| Services 103 | `wangresearch-backup.timer` | 每天 04:00 | `research-daily` | `/volume2/services` |
 
-Data 的標籤雖有 daily，實際排程為每週一次。請在各 VM 確認下次執行時間。Services 會建立加密的本機快照，需另外核對 NAS 上的副本。每項工作只保留一套排程。
+**PVE 整機備份**涵蓋 101、102、103、110。每週五 22:00 執行 `wangup-weekly`，寫入 `pve-backup`，每台保留最近兩份。到 PVE 核對工作結果、映像時間及包含的磁碟。VM 外掛的 NAS 資料須另行備份。
+
+**Services 103 只做整機備份。** 如需更密集的復原點或資料庫匯出，由各服務負責人安排。還原舊映像後，先確認 `wangresearch-backup.timer` 已停用。以下 Restic 步驟適用於 101、102。
 
 ## 核對備份 { #verify-a-backup }
 

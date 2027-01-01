@@ -15,7 +15,8 @@ Use the certificate hostname for [DSM](../../../user-guide/storage/synology.md).
 | DS1823xs+ | `/volume1/Custom` | Research project only. Check the project's DSM ACL separately from the client subnet. |
 | DS1823xs+ | `/volume2/wangsystem` | Infra 101 · `10.67.30.62` · backup |
 | DS1823xs+ | `/volume2/sensors` | Data 102 · `10.67.30.102` · backup |
-| DS1823xs+ | `/volume2/services` | Services 103 · `10.67.30.103` · backup copy |
+| DS1823xs+ | `/volume2/services` | Services 103 · `10.67.30.103` · retained Restic snapshots |
+| DS1823xs+ | `/volume2/pve-backup` | PVE · four VM images per backup run |
 | DS923+ | `/volume1/Data` | Compute and approved Infrastructure clients, read-only at `/home/NAS/data` |
 | DS923+ | `/volume1/homes` | Retired. Keep unexported. Handle data recovery individually. |
 
