@@ -1,5 +1,7 @@
 import os
 import re
+import subprocess
+from pathlib import Path
 
 from mkdocs.plugins import event_priority
 
@@ -7,8 +9,32 @@ from mkdocs.plugins import event_priority
 PAGES_ROOT = "/wangup-docs/" if os.environ.get("GITHUB_ACTIONS") else "/"
 
 
+def handbook_revision():
+    result = subprocess.run(
+        ["git", "describe", "--tags", "--first-parent", "--long", "--always",
+         "--match", "v[0-9]*", "--abbrev=40"],
+        cwd=Path(__file__).parent, capture_output=True, text=True,
+    )
+    if result.returncode and not os.environ.get("GITHUB_ACTIONS"):
+        return "preview", "main"
+    result.check_returncode()
+    revision = result.stdout.strip()
+    if re.fullmatch(r"[0-9a-f]{40}", revision):
+        return "main", revision
+    tag, count, commit = revision.rsplit("-", 2)
+    if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+){1,2}", tag):
+        raise ValueError(f"Expected a handbook tag like v1.0, got {tag!r}")
+    label = tag if count == "0" else f"{tag}+{count}"
+    return label, commit.removeprefix("g")
+
+
+LABEL, COMMIT = handbook_revision()
+
+
 @event_priority(-100)
 def on_page_context(context, *, page, config, **kwargs):
+    context["handbook_version"] = LABEL
+    context["handbook_commit"] = COMMIT
     # The default homepage otherwise links to the domain root on both hosts.
     if page.file.norm_src_uri == "index.md":
         for language in config.extra.alternate:

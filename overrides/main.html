@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <style>
+    .md-header .md-version { font-weight: 500; letter-spacing: normal; visibility: visible; }
+    .md-header .md-version__current {
+      margin: 0 0 0 .45rem;
+      padding: .16rem .36rem;
+      border: 1px solid #ffffff60;
+      border-radius: .35rem;
+      line-height: 1.2;
+    }
+    .md-header .md-version__current:is(:hover, :focus-visible) { background: #ffffff21; }
+    .md-header .md-version__list { top: 1.9rem; margin-inline: .4rem; border-radius: .35rem; }
+    .md-header .md-version__link { padding: .12rem .75rem; }
+    @media (max-width: 30em) {
+      .md-header__inner:has(.wu-return) .md-header__topic:first-child .md-ellipsis { display: none; }
+      .md-header .md-version__current { margin-left: 0; font-size: .73rem; }
+      .md-header .md-version__list { margin-inline: 0; }
+    }
+    @media (max-width: 23em) {
+      .md-header .md-header__button { margin-inline: 0; }
+      .md-header .md-version__current { padding-inline: .15rem; font-size: .66rem; }
+      .md-header .md-version__current::after { display: none; }
+    }
+  </style>
+{% endblock %}
+
+{% block header %}
+  {% if not page %}
+    {{ super() }}
+  {% else %}
+    {% set zh = page.file.locale == "zh-TW" %}
+    {% set file = page.file.src_uri | urlencode %}
+    {% set repo = config.repo_url %}
+    {% set menu %}
+      <div class="md-version">
+        <button type="button" class="md-version__current"
+                aria-label="{{ '文件版本' if zh else 'Handbook version' }} {{ handbook_version }}">{{ handbook_version }}</button>
+        <ul class="md-version__list">
+          <li class="md-version__item">
+            <a class="md-version__link" href="{{ repo }}/blob/{{ handbook_commit }}/docs/{{ file }}">{{ '本頁原始碼' if zh else 'Page source' }} · {{ handbook_commit[:7] }}</a>
+          </li>
+          <li class="md-version__item">
+            <a class="md-version__link" href="{{ repo }}/commits/{{ handbook_commit }}/docs/{{ file }}">{{ '本頁修訂紀錄' if zh else 'Page history' }}</a>
+          </li>
+          <li class="md-version__item">
+            <a class="md-version__link" href="{{ repo }}/compare">{{ '比較版本' if zh else 'Compare versions' }}</a>
+          </li>
+        </ul>
+      </div>
+    {% endset %}
+    {% set topic = '<div class="md-header__topic">' %}
+    {% set before, after = super().split(topic, 1) %}
+    {{ before }}{{ topic }}{{ after | replace('</span>', '</span>' ~ menu, 1) }}
+  {% endif %}
+{% endblock %}

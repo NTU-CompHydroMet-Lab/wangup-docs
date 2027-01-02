@@ -23,6 +23,10 @@ def publish(site, source):
     if not required <= files.keys() or not any(name.endswith(".js") for name in files):
         raise ValueError("Missing guide, search index or scripts")
     pages = {name for name in files if name == "index.html" or name.endswith("/index.html")}
+    for name in pages:
+        html = (site / name).read_text(encoding="utf-8")
+        if html.count('class="md-version__current"') != 1 or f"/blob/{source}/docs/" not in html:
+            raise ValueError(f"Missing handbook version or mismatched source in {name}")
     english = {name for name in pages if not name.startswith("zh-TW/")}
     translated = {name.removeprefix("zh-TW/") for name in pages if name.startswith("zh-TW/")}
     if english != translated:

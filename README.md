@@ -29,3 +29,9 @@ The GitHub Pages workflow publishes pushes to `main`. Treat all content, includi
 The workflow builds once in strict mode and publishes the checked site to `gh-pages`. The generated `build-info.json` records the full source commit and SHA-256 of each build file. To check it locally after a clean build, run `GITHUB_SHA=$(git rev-parse HEAD) uv run --frozen python .github/site_manifest.py`.
 
 The member Portal imports the published site separately. Articles can update automatically. Changes to scripts, styles, SVGs or theme markup may require an additional review before they appear in the Portal.
+
+## Handbook versions
+
+The header shows the latest release tag on the first-parent history of `main`. For example, `v1.0+3` means three commits after `v1.0`. Page source and history point to the displayed build's commit and language. Use **Compare versions** to choose tags or branches on GitHub.
+
+For a release, update the project version with `uv version`, commit the changes and create an annotated tag such as `v1.1` on that commit. Push the commit and tag together with `git push --atomic origin main refs/tags/v1.1`. A tag alone does not start the Pages workflow. Keep existing tags fixed.

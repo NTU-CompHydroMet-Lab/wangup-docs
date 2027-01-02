@@ -5,6 +5,7 @@ repo_url: https://github.com/NTU-CompHydroMet-Lab/wangup-docs
 edit_uri: edit/main/docs/
 theme:
   name: material
+  custom_dir: overrides
   palette:
     # Palette toggle for light mode
     - scheme: default
