@@ -62,6 +62,31 @@
 
     
     
+  
+  <style>
+    .md-header .md-version { font-weight: 500; letter-spacing: normal; visibility: visible; }
+    .md-header .md-version__current {
+      margin: 0 0 0 .45rem;
+      padding: .16rem .36rem;
+      border: 1px solid #ffffff60;
+      border-radius: .35rem;
+      line-height: 1.2;
+    }
+    .md-header .md-version__current:is(:hover, :focus-visible) { background: #ffffff21; }
+    .md-header .md-version__list { top: 1.9rem; margin-inline: .4rem; border-radius: .35rem; }
+    .md-header .md-version__link { padding: .12rem .75rem; }
+    @media (max-width: 30em) {
+      .md-header__inner:has(.wu-return) .md-header__topic:first-child .md-ellipsis { display: none; }
+      .md-header .md-version__current { margin-left: 0; font-size: .73rem; }
+      .md-header .md-version__list { margin-inline: 0; }
+    }
+    @media (max-width: 23em) {
+      .md-header .md-header__button { margin-inline: 0; }
+      .md-header .md-version__current { padding-inline: .15rem; font-size: .66rem; }
+      .md-header .md-version__current::after { display: none; }
+    }
+  </style>
+
   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
             html.glightbox-open { overflow: initial; height: 100%; }
             .gslide-title { margin-top: 0px; user-select: text; }
@@ -101,6 +126,14 @@
     </div>
     
     
+  
+    
+    
+    
+    
+    
+    
+    
       
 
   
@@ -123,6 +156,21 @@
           <span class="md-ellipsis">
             WangUp Computing Documentation
           </span>
+      <div class="md-version">
+        <button type="button" class="md-version__current" aria-label="Handbook version v1.0">v1.0</button>
+        <ul class="md-version__list">
+          <li class="md-version__item">
+            <a class="md-version__link" href="https://github.com/NTU-CompHydroMet-Lab/wangup-docs/blob/f8498cfcd7d9a91de47f5213530c1c6d683f4b8d/docs/hpc/architecture.md" target="_blank" rel="noopener">Page source · f8498cf</a>
+          </li>
+          <li class="md-version__item">
+            <a class="md-version__link" href="https://github.com/NTU-CompHydroMet-Lab/wangup-docs/commits/f8498cfcd7d9a91de47f5213530c1c6d683f4b8d/docs/hpc/architecture.md" target="_blank" rel="noopener">Page history</a>
+          </li>
+          <li class="md-version__item">
+            <a class="md-version__link" href="https://github.com/NTU-CompHydroMet-Lab/wangup-docs/compare" target="_blank" rel="noopener">Compare versions</a>
+          </li>
+        </ul>
+      </div>
+    
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
@@ -380,6 +428,8 @@
   
 </header>
     
+  
+
     <div class="md-container" data-md-component="container">
       
       
